@@ -46,6 +46,8 @@
 }}
 *{box-sizing:border-box}
 html,body{height:100%}
+html{touch-action:manipulation}
+button,a,input,label,summary{touch-action:manipulation}
 body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.65;-webkit-text-size-adjust:100%;font-feature-settings:"palt"}
 a{color:var(--brand)}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -110,6 +112,18 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ncard-sub{height:20px;line-height:20px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ncard-sub b{color:var(--ok)} .ncard-sub b.soon{color:var(--warn)}
 
+/* 時刻表ボックス */
+.tt-day{font-size:12px;font-weight:500;color:var(--muted);white-space:nowrap}
+.st-tabs{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:10px}
+.st-tabs button{border:0;background:var(--surface);padding:8px 4px;font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap;min-height:38px}
+.st-tabs button+button{border-left:1px solid var(--line)}
+.st-tabs button.tobu[aria-selected="true"]{background:var(--tobu);color:#fff}
+.st-tabs button.jr[aria-selected="true"]{background:var(--jr);color:#fff}
+.tt-wrap{max-height:360px;overflow-y:auto;border-radius:var(--r);overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--sb) transparent}
+.tt-wrap table{margin:0}
+.tt-wrap .tt-head th,.bubble .tt-head th{position:sticky;top:0;z-index:1;font-size:12px;width:auto}
+.tt-msg{margin:0;padding:16px;text-align:center;color:var(--muted);background:var(--surface2);border-radius:var(--r);font-size:14px}
+
 /* 運行カレンダー */
 .cal-nav{display:flex;align-items:center;gap:4px}
 .cal-nav button{display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--line);background:var(--surface);border-radius:var(--r)}
@@ -168,7 +182,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .times span.past{opacity:.4;text-decoration:line-through}
 .times span.hl{background:var(--brand);border-color:var(--brand);color:var(--brand-ink);font-weight:700}
 /* 公式風 時×分 の時刻表 */
-.tt{font-family:"Roboto","Segoe UI",var(--font);font-variant-numeric:tabular-nums}
+.tt{width:100%;border-collapse:collapse;font-size:15px;font-family:"Roboto","Segoe UI",var(--font);font-variant-numeric:tabular-nums}
+.tt td,.tt th{border:1px solid var(--line);padding:5px 8px;text-align:left}
+.tt-head th{background:var(--surface2)!important;color:var(--muted)!important;border-color:var(--line)!important;text-align:left!important}
+.tt tr.cur th{box-shadow:inset 4px 0 0 var(--warn)}
 .tt th{width:3.2em;text-align:center!important;color:#fff;border-color:transparent!important}
 .tt.tobu th{background:var(--tobu)} .tt.jr th{background:var(--jr)}
 .tt.tobu td{background:var(--tobu-soft)} .tt.jr td{background:var(--jr-soft)}
@@ -242,7 +259,9 @@ button{font:inherit;color:inherit;cursor:pointer}
   body[data-view="chat"] .panel{display:none}
   body[data-view="info"] .chat{display:none}
   .today-box .box-b{padding:12px}
-  .day-date{font-size:18px}
+  .day{flex-wrap:nowrap;gap:8px}
+  .day-date{font-size:17px;flex:none}
+  .day .diagram{font-size:12px;padding:3px 8px;min-width:0;overflow:hidden;text-overflow:ellipsis}
   .ncard{padding:8px 12px}
   .msg{max-width:96%}
   .log{padding:14px 12px}
@@ -297,6 +316,17 @@ button{font:inherit;color:inherit;cursor:pointer}
         <div class="seg" role="radiogroup" aria-label="日付を選ぶ" id="diagramSeg"></div>
         <h3 class="next-title" id="nextTitleSp">次のバス</h3>
         <div id="nextCards" class="next-cards"></div>
+      </div>
+    </section>
+
+    <section class="box tt-box">
+      <h2 class="box-h"><span>時刻表</span><span class="tt-day" id="ttDay"></span></h2>
+      <div class="box-b">
+        <div class="st-tabs" role="tablist" aria-label="駅を選ぶ" id="ttTabs">
+          <button role="tab" data-st="tobu" class="tobu">東武動物公園</button>
+          <button role="tab" data-st="shinshiraoka" class="jr">新白岡</button>
+        </div>
+        <div class="tt-wrap" id="ttWrap"></div>
       </div>
     </section>
 
