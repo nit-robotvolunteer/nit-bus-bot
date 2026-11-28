@@ -131,10 +131,42 @@
     });
     const l = document.getElementById("log");
     if (v === "chat") requestAnimationFrame(() => (l.scrollTop = l.scrollHeight));
-    else document.querySelector(".panel").scrollTop = 0;
+    else { document.querySelector(".panel").scrollTop = 0; requestAnimationFrame(() => scrollTTToNow()); }
   }
   document.querySelector(".tabbar").addEventListener("click", (e) => { const b = e.target.closest("button[data-view]"); if (b) setView(b.dataset.view); });
   $("#strip").addEventListener("click", () => setView("info"));
+
+  // ---------- 時刻表（駅タブ切り替え） ----------
+  const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+  state.ttStation = store.get("nitbus-tt") === "shinshiraoka" ? "shinshiraoka" : "tobu";
+  let ttKey = "";
+  function renderTT(c, force) {
+    const key = `${c.dateLabel}|${c.diagram}|${state.ttStation}|${c.nowMin}`;
+    if (!force && key === ttKey) return;
+    const firstOfView = !ttKey.startsWith(`${c.dateLabel}|${c.diagram}|${state.ttStation}|`);
+    ttKey = key;
+    document.querySelectorAll("#ttTabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.st === state.ttStation));
+    $("#ttDay").textContent = `${c.isToday ? "今日 " : ""}${c.dateLabel}`;
+    const wrap = $("#ttWrap");
+    let html;
+    if (c.diagram === "none") html = `<p class="tt-msg">この日は運休です</p>`;
+    else if (c.diagram === "tbd") html = `<p class="tt-msg">この日の運行は未定です</p>`;
+    else html = B.ttTable(c, state.ttStation, ["toCampus", "toStation"]) || `<p class="tt-msg">時刻は公式サイトで確認してください</p>`;
+    const keep = wrap.scrollTop;
+    wrap.innerHTML = html;
+    // 今日なら今の時刻の行が見えるように（表の中だけをスクロール）
+    if (firstOfView) scrollTTToNow(c); else wrap.scrollTop = keep;
+  }
+  function scrollTTToNow(c = ctx()) {
+    const wrap = $("#ttWrap");
+    const cur = c.isToday ? [...wrap.querySelectorAll("tr[data-h]")].find((r) => +r.dataset.h >= Math.floor(c.nowMin / 60)) : null;
+    const head = wrap.querySelector(".tt-head");
+    wrap.scrollTop = cur ? cur.offsetTop - (head ? head.offsetHeight : 0) : 0;
+  }
+  $("#ttTabs").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-st]"); if (!b) return;
+    state.ttStation = b.dataset.st; store.set("nitbus-tt", state.ttStation); renderTT(ctx(), true);
+  });
 
   // ---------- 運行カレンダー ----------
   function renderCal(c) {
@@ -187,7 +219,7 @@
     badge.textContent = c.diagramLabel; badge.className = `diagram ${c.diagramClass}`;
     $("#nextTitleSp").textContent =
       c.diagram === "none" ? "この日は運休" : c.diagram === "tbd" ? "この日の運行は未定" : c.isToday ? "次のバス" : "この日の始発・最終";
-    renderNext(c); renderCal(c); renderPeriods(c); renderStrip(c);
+    renderNext(c); renderCal(c); renderPeriods(c); renderStrip(c); renderTT(c);
   }
 
   // ---------- チャット ----------
