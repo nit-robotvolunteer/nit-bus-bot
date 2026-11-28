@@ -81,6 +81,8 @@
 
   const dirLabel = (st, dir) =>
     dir === "toCampus" ? `${D.stations[st].short} → 大学` : `大学 → ${D.stations[st].short}`;
+  const sec = (st, dir, extra = "") =>
+    `<p class="sec ${st === "tobu" ? "tobu" : "jr"}">${icon(dirIcon(dir), "xs")}${dirLabel(st, dir)}${extra}</p>`;
   const dirIcon = (dir) => (dir === "toCampus" ? "school" : "train");
 
   let ctxDate = "";
@@ -98,7 +100,7 @@
     html += `<p>${isNow ? "今から" : from === 0 ? "この日の始発から" : fmt(from) + " 以降"}のバスです。</p>`;
     for (const st of sts) for (const dir of dirs) {
       const s = sched(ctx, st, dir);
-      html += `<p><strong>${icon(dirIcon(dir), "xs")} ${dirLabel(st, dir)}</strong></p>`;
+      html += sec(st, dir);
       if (!s.list) { html += unavailable(s); continue; }
       const up = s.list.filter((t) => t >= from).slice(0, count);
       if (!up.length) { html += `<p class="muted">本日のこの方向のバスは終了しました（終バス ${fmt(s.list.at(-1))}）。</p>`; continue; }
@@ -114,7 +116,7 @@
     for (const st of sts) {
       const s = sched(ctx, st, "toCampus");
       const m = D.stations[st].minutes;
-      html += `<p><strong>${icon("school", "xs")} ${dirLabel(st, "toCampus")}</strong>（約${m}分）</p>`;
+      html += sec(st, "toCampus", `（約${m}分）`);
       if (!s.list) { html += unavailable(s); continue; }
       const ok = s.list.filter((t) => t + m <= deadline);
       if (!ok.length) { html += `<p class="muted">間に合う便がありません（始発 ${fmt(s.list[0])}）。</p>`; continue; }
@@ -131,7 +133,7 @@
     let html = `<p><strong>${p.n}限終了（${pad(p.end)}）</strong>後に乗れるバス</p><p class="muted">乗り場まで${D.walkMargin}分として ${fmt(from)} 以降の便</p>`;
     for (const st of sts) {
       const s = sched(ctx, st, "toStation");
-      html += `<p><strong>${icon("train", "xs")} ${dirLabel(st, "toStation")}</strong></p>`;
+      html += sec(st, "toStation");
       if (!s.list) { html += unavailable(s); continue; }
       const up = s.list.filter((t) => t >= from).slice(0, 3);
       html += up.length
@@ -154,19 +156,21 @@
     return html;
   }
 
+  // 公式サイトと同じ「時 × 分」形式の時刻表
   function fullTable(ctx, sts, dirs) {
-    let html = `<p>${ctx.diagramLabel}の時刻表です。${ctx.isToday ? "過ぎた便は薄く表示しています。" : ""}</p>`;
+    let html = `<p>${ctx.diagramLabel}の時刻表です。${ctx.isToday ? "出発済みの便は薄く表示しています。" : ""}</p>`;
     for (const st of sts) for (const dir of dirs) {
       const s = sched(ctx, st, dir);
-      html += `<p><strong>${icon(dirIcon(dir), "xs")} ${dirLabel(st, dir)}</strong></p>`;
+      html += sec(st, dir);
       if (!s.list) { html += unavailable(s); continue; }
-      let marked = false;
-      html += `<div class="times">${s.list.map((t) => {
-        let c = "";
-        if (ctx.isToday && t < ctx.nowMin) c = "past";
-        else if (ctx.isToday && !marked) { c = "hl"; marked = true; }
-        return `<span class="${c}">${fmt(t)}</span>`;
-      }).join("")}</div>`;
+      const next = ctx.isToday ? s.list.find((t) => t >= ctx.nowMin) : null;
+      const byHour = {};
+      s.list.forEach((t) => (byHour[Math.floor(t / 60)] ||= []).push(t));
+      html += `<table class="tt ${st === "tobu" ? "tobu" : "jr"}">${Object.keys(byHour).map((h) =>
+        `<tr><th>${h}</th><td>${byHour[h].map((t) => {
+          const c = t === next ? "hl" : ctx.isToday && t < ctx.nowMin ? "past" : "";
+          return `<span class="${c}">${String(t % 60).padStart(2, "0")}</span>`;
+        }).join("")}</td></tr>`).join("")}</table>`;
     }
     return html;
   }
@@ -229,7 +233,7 @@
     raw0 = (q.match(/明後日|あさって|明日|あした|あす|\d{1,2}\s*[\/月]\s*\d{1,2}\s*日?|(来週|次の|今週)?\s*[日月火水木金土]曜/) || [""])[0];
     const ctx = dt ? baseCtx.forDate(dt) : baseCtx;
     ctxDate = ctx.dateLabel;
-    const dayHead = dt ? `<p class="muted">${icon("calendar", "xs")} ${ctx.dateLabel}・${ctx.diagramLabel}</p>` : "";
+    const dayHead = dt ? `<p class="day-h">${icon("calendar", "xs")}<strong>${ctx.dateLabel}</strong><span class="diagram ${ctx.diagramClass || ""}">${ctx.diagramLabel}</span></p>` : "";
     const r = route(q, ctx, mem, !!dt);
     r.html = (r.noHead ? "" : dayHead) + r.html;
     return r;

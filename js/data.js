@@ -6,6 +6,7 @@
 // =============================================================
 window.NIT_DATA = {
   updated: "2026-11-28",
+  siteUrl: "https://SITE_URL/", // 公開URLに置き換え（Discordの「サイトで見る」ボタンに使用）
   sources: {
     info: "https://www.nit.ac.jp/campus/access/bus-info",
     schedule: "https://www.nit.ac.jp/campus/access/bus-schedule",
