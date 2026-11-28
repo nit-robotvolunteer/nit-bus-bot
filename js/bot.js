@@ -158,21 +158,34 @@
     return html;
   }
 
-  // 公式サイトと同じ「時 × 分」形式の時刻表
+  // 公式サイトと同じ「時 × 分」形式の時刻表（大学行き・駅行きを横に並べる）
+  function ttTable(ctx, st, dirs) {
+    const lists = dirs.map((dir) => { const s = sched(ctx, st, dir); return s.list || null; });
+    if (lists.some((l) => !l)) return null;
+    const nexts = lists.map((l) => (ctx.isToday ? l.find((t) => t >= ctx.nowMin) : null));
+    const hours = [...new Set(lists.flat().map((t) => Math.floor(t / 60)))].sort((a, b) => a - b);
+    const curH = ctx.isToday ? Math.floor(ctx.nowMin / 60) : -1;
+    const head = dirs.length > 1 ? `<tr class="tt-head"><th></th>${dirs.map((d) => `<th>${d === "toCampus" ? "大学行き" : "駅行き"}</th>`).join("")}</tr>` : "";
+    return `<table class="tt ${st === "tobu" ? "tobu" : "jr"}">${head}${hours.map((h) =>
+      `<tr${h === curH ? ' class="cur"' : ""} data-h="${h}"><th>${h}</th>${lists.map((l, i) => `<td>${l.filter((t) => Math.floor(t / 60) === h).map((t) => {
+        const c = t === nexts[i] ? "hl" : ctx.isToday && t < ctx.nowMin ? "past" : "";
+        return `<span class="${c}">${String(t % 60).padStart(2, "0")}</span>`;
+      }).join("")}</td>`).join("")}</tr>`).join("")}</table>`;
+  }
+
   function fullTable(ctx, sts, dirs) {
+    if (ctx.diagram === "none" || ctx.diagram === "tbd") return unavailable(sched(ctx, sts[0], dirs[0]));
     let html = `<p>${ctx.diagramLabel}の時刻表です。${ctx.isToday ? "出発済みの便は薄く表示しています。" : ""}</p>`;
-    for (const st of sts) for (const dir of dirs) {
-      const s = sched(ctx, st, dir);
-      html += sec(st, dir);
-      if (!s.list) { html += unavailable(s); continue; }
-      const next = ctx.isToday ? s.list.find((t) => t >= ctx.nowMin) : null;
-      const byHour = {};
-      s.list.forEach((t) => (byHour[Math.floor(t / 60)] ||= []).push(t));
-      html += `<table class="tt ${st === "tobu" ? "tobu" : "jr"}">${Object.keys(byHour).map((h) =>
-        `<tr><th>${h}</th><td>${byHour[h].map((t) => {
-          const c = t === next ? "hl" : ctx.isToday && t < ctx.nowMin ? "past" : "";
-          return `<span class="${c}">${String(t % 60).padStart(2, "0")}</span>`;
-        }).join("")}</td></tr>`).join("")}</table>`;
+    for (const st of sts) {
+      if (dirs.length > 1) {
+        html += `<p class="sec ${st === "tobu" ? "tobu" : "jr"}">${icon("train", "xs")}${D.stations[st].name}</p>`;
+        const t = ttTable(ctx, st, dirs);
+        html += t || unavailable(sched(ctx, st, dirs[0]));
+      } else {
+        html += sec(st, dirs[0]);
+        const t = ttTable(ctx, st, dirs);
+        html += t || unavailable(sched(ctx, st, dirs[0]));
+      }
     }
     return html;
   }
@@ -308,5 +321,5 @@
     };
   }
 
-  window.NITBot = { answer, toMin, fmt, icon, esc };
+  window.NITBot = { ttTable, answer, toMin, fmt, icon, esc };
 })();
