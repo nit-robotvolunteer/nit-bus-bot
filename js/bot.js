@@ -113,6 +113,8 @@
   function periodArrive(ctx, p, sts) {
     const deadline = toMin(p.start) - D.walkMargin;
     let html = `<p><strong>${p.n}限（${pad(p.start)}開始）</strong>に間に合うバス</p><p class="muted">到着後${D.walkMargin}分の移動を見込んで ${fmt(deadline)} までに大学着の便</p>`;
+    const started = ctx.isToday && ctx.nowMin >= toMin(p.start);
+    if (started) html += `<p class="note">${icon("alert")}今日の${p.n}限はすでに始まっています。下は時刻表上の便です。</p>`;
     for (const st of sts) {
       const s = sched(ctx, st, "toCampus");
       const m = D.stations[st].minutes;
@@ -123,7 +125,7 @@
       const last = ok.at(-1), prev = ok.at(-2);
       html += `<p>ギリギリ <span class="big">${fmt(last)}</span> 発 → ${fmt(last + m)}頃着</p>`;
       if (prev != null) html += `<p class="muted">余裕を持つなら ${fmt(prev)} 発（${fmt(prev + m)}頃着）</p>`;
-      if (ctx.isToday && last < ctx.nowMin) html += `<p class="note">${icon("alert")}本日はこの便はすでに出発しています。</p>`;
+      if (ctx.isToday && !started && last < ctx.nowMin) html += `<p class="note">${icon("alert")}この便はすでに出発したため、今からでは間に合いません。</p>`;
     }
     return html;
   }
@@ -176,20 +178,20 @@
   }
 
   const fares = () =>
-    `<p>${icon("ticket", "xs")} <strong>運賃・利用券</strong></p>
+    `<p class="ih">${icon("ticket", "xs")}<strong>運賃・利用券</strong></p>
      <table><tr><th>種類</th><th>料金</th><th>備考</th></tr>${D.fares.map((f) => `<tr><td>${f.name}</td><td>${f.price}</td><td>${f.note}</td></tr>`).join("")}</table>
      <p class="note">${icon("alert")}車内で現金は使えません。乗車前に利用券を購入してください。</p>`;
 
   const shops = () =>
-    `<p><strong>利用券の販売場所</strong></p><table>${D.ticketShops.map((s) => `<tr><td>${s.place}</td><td>${s.items}</td></tr>`).join("")}</table>
+    `<p class="ih">${icon("ticket", "xs")}<strong>利用券の販売場所</strong></p><table class="kv">${D.ticketShops.map((s) => `<tr><td>${s.place}</td><td>${s.items}</td></tr>`).join("")}</table>
      <p class="muted">学生は事前に学内の券売機での購入が推奨されています。</p>`;
 
   const terms = () =>
     `<p><strong>定期券の期間（2026年度）</strong> 1期分 2,000円</p><table>${D.terms.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join("")}</table>`;
 
   const boarding = () =>
-    `<p>${icon("pin", "xs")} <strong>乗り場</strong></p>
-     <table>
+    `<p class="ih">${icon("pin", "xs")}<strong>乗り場</strong></p>
+     <table class="kv2">
        <tr><td>東武動物公園駅</td><td><strong>西口</strong>の発着所</td></tr>
        <tr><td>新白岡駅</td><td><strong>東口</strong>の乗車場所</td></tr>
        <tr><td>大学</td><td>埼玉キャンパス発着所（多目的講義棟にバス待合室）</td></tr>
@@ -201,11 +203,12 @@
      <p class="muted">${ST.map((k) => `${D.stations[k].short}: ${D.stations[k].lines}`).join("<br>")}</p>`;
 
   const contact = () =>
-    `<p>${icon("phone", "xs")} スクールバスの運行に関するお問い合わせ</p>
+    `<p class="ih">${icon("phone", "xs")}<strong>お問い合わせ</strong></p>
+     <p class="muted">スクールバスの運行について</p>
      <p><strong>${D.contact.name}</strong><br><a href="tel:${D.contact.tel.replace(/-/g, "")}">${D.contact.tel}</a></p>`;
 
   const calendar = (ctx) => {
-    let h = `<p>${icon("calendar", "xs")} ${ctx.isToday ? "今日" : ""}${ctx.dateLabel}は <strong>${ctx.diagramLabel}</strong> です。</p>`;
+    let h = `<p class="ih">${icon("calendar", "xs")}<span>${ctx.isToday ? "今日" : ""}${ctx.dateLabel}は <strong>${ctx.diagramLabel}</strong> です。</span></p>`;
     if (ctx.diagram === "none") h += `<p class="muted">バスは運行しません。</p>`;
     else if (ctx.diagram === "tbd") h += `<p class="muted">運行が未定です。直前に公式カレンダーを確認してください。</p>`;
     else {
@@ -229,13 +232,23 @@
   // ---------- メイン ----------
   function answer(raw, baseCtx, mem) {
     const q = normalize(raw.trim());
-    const dt = detectDate(q, baseCtx.now);
+    let dt = detectDate(q, baseCtx.now);
+    const today0 = new Date(baseCtx.now.getFullYear(), baseCtx.now.getMonth(), baseCtx.now.getDate());
+    let carried = false;
+    if (dt) {
+      mem.date = dt.getTime() === today0.getTime() ? null : dt; // 「今日」と言われたら引き継ぎを解除
+    } else if (mem.date && mem.date >= today0) {
+      dt = mem.date; carried = true; // 直前の質問の日付をそのまま使う
+    }
+    if (dt && dt.getTime() === today0.getTime()) dt = null;
     raw0 = (q.match(/明後日|あさって|明日|あした|あす|\d{1,2}\s*[\/月]\s*\d{1,2}\s*日?|(来週|次の|今週)?\s*[日月火水木金土]曜/) || [""])[0];
     const ctx = dt ? baseCtx.forDate(dt) : baseCtx;
     ctxDate = ctx.dateLabel;
-    const dayHead = dt ? `<p class="day-h">${icon("calendar", "xs")}<strong>${ctx.dateLabel}</strong><span class="diagram ${ctx.diagramClass || ""}">${ctx.diagramLabel}</span></p>` : "";
-    const r = route(q, ctx, mem, !!dt);
+    const dayHead = dt ? `<p class="day-h">${icon("calendar", "xs")}<strong>${ctx.dateLabel}</strong><span class="diagram ${ctx.diagramClass || ""}">${ctx.diagramLabel}</span>${carried ? `<span class="muted">前の質問の日付で回答</span>` : ""}</p>` : "";
+    const r = route(q, ctx, mem, !!dt && !carried);
+    if (r.dateless) return r; // 運賃・乗り場など日付に関係ない答えには日付を付けない
     r.html = (r.noHead ? "" : dayHead) + r.html;
+    if (carried) (r.chips ||= []).push({ label: "今日のダイヤで聞く", q: `今日 ${raw}` });
     return r;
   }
 
@@ -250,10 +263,10 @@
     const t = detectTime(q);
     const chipsSt = (base) => ST.map((k) => ({ label: `${D.stations[k].short}で`, q: `${D.stations[k].short} ${base}` }));
 
-    if (!q) return { html: help() };
+    if (!q) return { dateless: true, html: help() };
     if (hasDate && q.replace(/明後日|あさって|明日|あした|あす|今日|きょう|本日|\d{1,2}\s*[\/月]\s*\d{1,2}\s*日?|(来週|次の|今週)?\s*[日月火水木金土]曜日?|は|の|[?？。、\s]/g, "") === "")
       return { noHead: true, html: calendar(ctx), chips: [{ label: "この日の時刻表", q: `${raw0} 時刻表` }, { label: "1限に間に合う", q: `${raw0} 1限` }] };
-    if (/^(help|ヘルプ|使い方|何ができ|こんにち|はじめ|hi|hello)/.test(q)) return { html: help() };
+    if (/^(help|ヘルプ|使い方|何ができ|こんにち|はじめ|hi|hello)/.test(q)) return { dateless: true, html: help() };
 
     // 授業時限
     const pm = q.match(/([1-5])\s*(限|時限|コマ)/);
@@ -262,16 +275,19 @@
       const after = /後|終わ|おわ|帰|終了|あと/.test(q) || dir === "toStation";
       return {
         html: after ? periodAfter(ctx, p, sts) : periodArrive(ctx, p, sts),
-        chips: after ? [{ label: "行きの便", q: `${p.n}限に間に合う` }] : [{ label: `${p.n}限後の帰り`, q: `${p.n}限後 帰り` }],
+        chips: [
+          ...(!after && ctx.isToday && ctx.nowMin >= toMin(p.start) - 30 ? [{ label: `明日の${p.n}限`, q: `明日 ${p.n}限に間に合う` }] : []),
+          after ? { label: "行きの便", q: `${p.n}限に間に合う` } : { label: `${p.n}限後の帰り`, q: `${p.n}限後 帰り` },
+        ],
       };
     }
-    if (/定期.*(期間|いつ|何期|期)|第\d+期/.test(q)) return { html: terms() };
-    if (/どこで買|買え|購入|販売|売って|券売機|コンビニ/.test(q)) return { html: shops() };
+    if (/定期.*(期間|いつ|何期|期)|第\d+期/.test(q)) return { dateless: true, html: terms() };
+    if (/どこで買|買え|購入|販売|売って|券売機|コンビニ/.test(q)) return { dateless: true, html: shops() };
     if (/運賃|料金|いくら|値段|円|定期|回数券|1回券|チケット|利用券|現金|払/.test(q))
-      return { html: fares(), chips: [{ label: "販売場所", q: "どこで買える？" }, { label: "定期の期間", q: "定期の期間" }] };
-    if (/乗り場|のりば|乗る場所|どこから乗|場所|西口|東口|待合/.test(q)) return { html: boarding() };
-    if (/何分かか|かかる|所要|どのくらい|どれくらい/.test(q)) return { html: duration() };
-    if (/問い?合わせ|電話|連絡|tel|nitクリエイト/.test(q)) return { html: contact() };
+      return { dateless: true, html: fares(), chips: [{ label: "販売場所", q: "どこで買える？" }, { label: "定期の期間", q: "定期の期間" }] };
+    if (/乗り場|のりば|乗る場所|どこから乗|場所|西口|東口|待合/.test(q)) return { dateless: true, html: boarding() };
+    if (/何分かか|かかる|所要|どのくらい|どれくらい/.test(q)) return { dateless: true, html: duration() };
+    if (/問い?合わせ|電話|連絡|tel|nitクリエイト/.test(q)) return { dateless: true, html: contact() };
     if (/運休|休み|運行日|カレンダー|動いて|走って|運行|祝日|特別ダイヤ|ダイヤ|ある[?？]?$|あるか/.test(q)) return { noHead: true, html: calendar(ctx) };
     if (/終バス|最終|最後|終電|ラスト/.test(q))
       return { html: firstLast(ctx, sts, dir ? dirs : ["toStation"], true), chips: [{ label: "駅発の最終", q: "駅発の最終" }] };
