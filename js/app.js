@@ -282,11 +282,14 @@
     log.innerHTML = ""; state.mem = {};
     const c = ctx();
     addMsg("bot", `<p>日本工業大学スクールバスの時刻・運行日・運賃について答えます。</p>
-      <p class="muted">今日 ${c.dateLabel} は <strong>${c.diagramLabel}</strong> です。「明日」「12/24」のように日付を入れると、その日のダイヤで答えます。</p>`);
+      <p class="muted">今日${c.dateLabel}は<strong>${c.diagramLabel}</strong>です。「明日」「12/24」のように日付を入れると、その日のダイヤで答えます。</p>`);
   }
   $("#clearBtn").addEventListener("click", greet);
 
   document.body.dataset.view = "chat";
+  document.querySelectorAll(".fsb").forEach((el) => {
+    let t; el.addEventListener("scroll", () => { el.classList.add("is-scrolling"); clearTimeout(t); t = setTimeout(() => el.classList.remove("is-scrolling"), 900); }, { passive: true });
+  });
   renderSeg(); tick(); greet();
   setInterval(tick, 15000);
 })();
