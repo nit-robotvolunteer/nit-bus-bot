@@ -65,6 +65,10 @@
   });
 
   // ---------- 次のバス（駅ごと） ----------
+  // どの状態でも「大きい行＋小さい行」の2段で高さを揃える
+  const cell = (main, sub = "", mainCls = "", subHtml = false) =>
+    `<div class="ncard-main ${mainCls}">${main}</div><div class="ncard-sub">${sub || "&nbsp;"}</div>`;
+
   function renderNext(c) {
     const out = [];
     for (const st of Object.keys(D.stations)) {
@@ -73,21 +77,20 @@
         const head = dir === "toCampus" ? `${B.icon("school")}大学行き` : `${B.icon("train")}駅行き`;
         const dg = D.diagrams[c.diagram];
         let body;
-        if (c.diagram === "none") body = `<div class="ncard-none">運休</div>`;
-        else if (c.diagram === "tbd") body = `<div class="ncard-none">未定</div>`;
-        else if (!dg[st]) body = `<div class="ncard-none">公式サイトで確認</div>`;
+        if (c.diagram === "none") body = cell("運休", "", "is-text");
+        else if (c.diagram === "tbd") body = cell("未定", "公式カレンダーで確認", "is-text");
+        else if (!dg[st]) body = cell("—", "公式サイトで確認", "is-text");
         else {
           const all = dg[st][dir].map(B.toMin);
           if (!c.isToday) {
-            body = `<span class="ncard-time num">${B.fmt(all[0])}</span><div class="ncard-after">始発・最終 <span class="num">${B.fmt(all.at(-1))}</span>（${all.length}便）</div>`;
+            body = cell(B.fmt(all[0]), `最終 <span class="num">${B.fmt(all.at(-1))}</span>・${all.length}便`, "num");
           } else {
             const list = all.filter((t) => t >= c.nowMin);
-            if (!list.length) body = `<div class="ncard-none">本日終了</div>`;
+            if (!list.length) body = cell("本日終了", `最終 <span class="num">${B.fmt(all.at(-1))}</span>`, "is-text");
             else {
               const diff = list[0] - c.nowMin;
-              body = `<span class="ncard-time num">${B.fmt(list[0])}</span>
-                <span class="ncard-in ${diff <= 5 ? "soon" : ""}">${diff === 0 ? "まもなく" : `あと${diff}分`}</span>
-                <span class="ncard-after">${list[1] != null ? `次 <span class="num">${B.fmt(list[1])}</span>` : "最終便"}</span>`;
+              const left = `<b class="${diff <= 5 ? "soon" : ""}">${diff === 0 ? "まもなく" : `あと${diff}分`}</b>`;
+              body = cell(B.fmt(list[0]), `${left}${list[1] != null ? `・次 <span class="num">${B.fmt(list[1])}</span>` : "・最終便"}`, "num");
             }
           }
         }
@@ -149,12 +152,17 @@
     $("#todayLabel").textContent = (c.isToday ? "今日 " : "") + c.dateLabel;
     const badge = $("#diagramBadge");
     badge.textContent = c.diagramLabel; badge.className = `diagram ${c.diagramClass}`;
-    $("#nextTitleSp").textContent = c.isToday ? "次のバス" : "この日の始発・最終";
+    $("#nextTitleSp").textContent =
+      c.diagram === "none" ? "この日は運休" : c.diagram === "tbd" ? "この日の運行は未定" : c.isToday ? "次のバス" : "この日の始発・最終";
     renderNext(c); renderCal(c); renderPeriods(c);
   }
 
   // ---------- チャット ----------
   const log = $("#log");
+  // 画面の高さが変わっても（次のバスの開閉・アドレスバー）最新のメッセージを見えるままにする
+  let stick = true;
+  log.addEventListener("scroll", () => { stick = log.scrollHeight - log.scrollTop - log.clientHeight < 40; });
+  if (window.ResizeObserver) new ResizeObserver(() => { if (stick) log.scrollTop = log.scrollHeight; }).observe(log);
   function addMsg(who, html, chips) {
     const el = document.createElement("div");
     el.className = `msg ${who}`;
@@ -162,7 +170,7 @@
       ? `<span class="avatar">${B.icon("bus")}</span><div class="bubble">${html}${chips && chips.length ? `<div class="inline-chips">${chips.map((c) => `<button class="chip" data-q="${B.esc(c.q)}">${B.icon("arrow")}${B.esc(c.label)}</button>`).join("")}</div>` : ""}</div>`
       : `<div class="bubble">${B.esc(html)}</div>`;
     log.appendChild(el);
-    log.scrollTop = log.scrollHeight;
+    log.scrollTop = log.scrollHeight; stick = true;
     return el;
   }
   log.addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (b) ask(b.dataset.q); });
@@ -178,6 +186,7 @@
       addMsg("bot", r.html, r.chips);
     }, 250);
   }
+  $("#q").addEventListener("focus", () => { if (matchMedia("(max-width:860px)").matches) $("#nextWrap").open = false; });
   $("#form").addEventListener("submit", (e) => { e.preventDefault(); const i = $("#q"); ask(i.value); i.value = ""; });
 
   const QUICK = [
