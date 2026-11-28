@@ -124,7 +124,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .st-tabs button+button{border-left:1px solid var(--line)}
 .st-tabs button.tobu[aria-selected="true"]{background:var(--tobu);color:#fff}
 .st-tabs button.jr[aria-selected="true"]{background:var(--jr);color:#fff}
-.tt-wrap{max-height:360px;overflow-y:auto;border-radius:var(--r);overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--sb) transparent}
+.tt-wrap{max-height:360px;overflow-y:auto;border-radius:var(--r);overscroll-behavior:contain;}
 .tt-wrap table{margin:0}
 .tt-head th{font-size:12px}
 .tt tr:first-child th:first-child,.tt th{width:3.4em}
@@ -229,13 +229,27 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes dot{0%,80%,100%{opacity:.3}40%{opacity:1}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-/* ---------- スクロールバー（矢印なし・背景なし・幅ずれなし） ---------- */
-.panel,.log{scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:var(--sb) transparent}
-*::-webkit-scrollbar{width:8px;height:8px;background:transparent}
-*::-webkit-scrollbar-track,*::-webkit-scrollbar-corner{background:transparent}
-*::-webkit-scrollbar-button{display:none;width:0;height:0}
-*::-webkit-scrollbar-thumb{background:var(--sb);border-radius:99px;border:2px solid transparent;background-clip:padding-box}
-*::-webkit-scrollbar-thumb:hover{background:var(--sb-h);background-clip:padding-box}
+/* ---------- スクロールバー ----------
+   矢印なし・角丸・背景なし。普段は見えず、エリアにカーソルが乗る／スクロール中だけフェードイン。
+   幅は常に確保しているので、出たり消えたりしても中身はずれない。 */
+.fsb{scrollbar-gutter:stable}
+/* Chrome・Edge・Safari：つまみは枠線の色を受け継ぐ。枠線の色をアニメーションしてフェードさせる */
+.fsb{border-color:transparent;transition:border-color .35s ease}
+.fsb:hover,.fsb.is-scrolling,.fsb:focus-within{border-color:var(--sb);transition-duration:.15s}
+.fsb::-webkit-scrollbar{width:8px;height:8px;background:transparent}
+.fsb::-webkit-scrollbar-track,.fsb::-webkit-scrollbar-corner{background:transparent}
+.fsb::-webkit-scrollbar-button{display:none;width:0;height:0}
+/* つまみ全体を「親の枠線色」で塗る（＝親の border-color を変えるとフェードする） */
+.fsb::-webkit-scrollbar-thumb{border-right-style:inset;border-right-width:calc(100vw + 100vh);border-color:inherit;border-radius:99px;min-height:40px}
+.fsb::-webkit-scrollbar-thumb:hover{border-color:var(--sb-h)}
+/* Firefox */
+@supports not selector(::-webkit-scrollbar){
+  .fsb{scrollbar-width:thin;scrollbar-color:transparent transparent;transition:scrollbar-color .35s ease}
+  .fsb:hover,.fsb.is-scrolling,.fsb:focus-within{scrollbar-color:var(--sb) transparent}
+}
+/* 横スクロールの候補ボタン列はバー非表示 */
+.chips{scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
 
 /* ---------- スマホ：下タブで「チャット」と「時刻・運行」を切り替え ---------- */
 .only-sp{display:none}
@@ -324,7 +338,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 </header>
 
 <main class="layout">
-  <aside class="panel" aria-label="運行情報">
+  <aside class="panel fsb" aria-label="運行情報">
     <section class="box today-box">
       <div class="box-b">
         <div class="day">
@@ -344,7 +358,7 @@ button{font:inherit;color:inherit;cursor:pointer}
           <button role="tab" data-st="tobu" class="tobu">東武動物公園</button>
           <button role="tab" data-st="shinshiraoka" class="jr">新白岡</button>
         </div>
-        <div class="tt-wrap" id="ttWrap"></div>
+        <div class="tt-wrap fsb" id="ttWrap"></div>
       </div>
     </section>
 
@@ -381,7 +395,7 @@ button{font:inherit;color:inherit;cursor:pointer}
       <button class="text-btn" id="clearBtn"><svg class="ic xs"><use href="#i-trash"/></svg>会話をリセット</button>
     </h2>
     <button class="strip only-sp" id="strip" aria-label="次のバスの詳細を見る"></button>
-    <div id="log" class="log" role="log" aria-live="polite"></div>
+    <div id="log" class="log fsb" role="log" aria-live="polite"></div>
     <div class="composer">
       <div id="chips" class="chips" aria-label="よくある質問"></div>
       <form id="form" class="input-row" autocomplete="off">
