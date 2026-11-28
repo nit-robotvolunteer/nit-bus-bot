@@ -8,7 +8,7 @@ export function htmlToDiscord(html) {
     const past = items.filter((m) => m[1].includes("past")).length;
     const list = items.filter((m) => !m[1].includes("past"))
       .map((m) => (m[1].includes("hl") ? `**\`${m[2]}\`**` : `\`${m[2]}\``)).join(" ");
-    return `\n${list || "（本日分は終了）"}${past ? `\n-# 出発済み ${past}便は省略` : ""}\n`;
+    return `${list || "（本日分は終了）"}${past ? `\n-# 出発済み ${past}便は省略` : ""}\n`;
   });
   // 時×分 の時刻表: 「8時 55 11 …」、出発済みは省略
   s = s.replace(/<table class="tt[^"]*">([\s\S]*?)<\/table>/g, (_, inner) => {
@@ -18,7 +18,7 @@ export function htmlToDiscord(html) {
         .map((m) => (m[1].includes("hl") ? `**${m[2]}**` : m[2]));
       return mins.length ? `\`${r[1].padStart(2, " ")}時\` ${mins.join(" ")}` : "";
     }).filter(Boolean);
-    return `\n${lines.join("\n") || "（本日分は終了）"}${past ? `\n-# 出発済み ${past}便は省略` : ""}\n`;
+    return `${lines.join("\n") || "（本日分は終了）"}${past ? `\n-# 出発済み ${past}便は省略` : ""}\n`;
   });
   // 表: 1行ずつ「・A ｜ B」
   s = s.replace(/<table>([\s\S]*?)<\/table>/g, (_, inner) => {
@@ -30,7 +30,7 @@ export function htmlToDiscord(html) {
   s = s.replace(/<span class="big">([\s\S]*?)<\/span>/g, "**$1**");
   s = s.replace(/<strong>([\s\S]*?)<\/strong>/g, (_, t) => `**${t.replace(/<[^>]+>/g, "").trim()}**`);
   s = s.replace(/(?:過ぎた便は薄く表示しています。|出発済みの便は薄く表示しています。)/g, "");
-  s = s.replace(/<p class="sec (tobu|jr)">([\s\S]*?)<\/p>/g, (_, k, t) => `\n**${t.replace(/<[^>]+>/g, "").trim()}**\n`);
+  s = s.replace(/<p class="sec (tobu|jr)">([\s\S]*?)<\/p>/g, (_, k, t) => `\n\n**${t.replace(/<[^>]+>/g, "").trim()}**\n`);
   s = s.replace(/<p class="day-h">([\s\S]*?)<\/p>/g, (_, t) => `-# ${t.replace(/<\/strong>/, "・").replace(/<[^>]+>/g, "").trim()}\n`);
   s = s.replace(/<p class="(muted|note)">([\s\S]*?)<\/p>/g, "\n-# $2\n");
   s = s.replace(/<li>([\s\S]*?)<\/li>/g, "\n・$1");
