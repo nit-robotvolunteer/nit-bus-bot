@@ -87,8 +87,8 @@
 
   let ctxDate = "";
   function unavailable(s) {
-    if (s.none) return `<p>${icon("alert", "xs")} この日（${ctxDate}）は<strong>運休日</strong>です。</p>`;
-    if (s.tbd) return `<p>${icon("alert", "xs")} この日（${ctxDate}）の運行は<strong>未定</strong>です。</p><p><a href="${D.sources.schedule}" target="_blank" rel="noopener">公式の運行カレンダー ${icon("external", "xs")}</a> で最新情報を確認してください。</p>`;
+    if (s.none) return `<p class="ih">${icon("alert", "xs")}<span>${ctxDate}は<strong>運休</strong>です。</span></p>`;
+    if (s.tbd) return `<p class="ih">${icon("alert", "xs")}<span>${ctxDate}の運行は<strong>未定</strong>です。</span></p><p><a href="${D.sources.schedule}" target="_blank" rel="noopener">公式の運行カレンダー ${icon("external", "xs")}</a> で最新情報を確認してください。</p>`;
     return `<p>この日は<strong>${s.label}</strong>です。時刻はこのサイトに登録されていません。</p>
       <p><a href="${D.sources.schedule}" target="_blank" rel="noopener">公式の運行カレンダー・時刻表 ${icon("external", "xs")}</a> で確認してください。</p>`;
   }
@@ -221,7 +221,7 @@
      <p><strong>${D.contact.name}</strong><br><a href="tel:${D.contact.tel.replace(/-/g, "")}">${D.contact.tel}</a></p>`;
 
   const calendar = (ctx) => {
-    let h = `<p class="ih">${icon("calendar", "xs")}<span>${ctx.isToday ? "今日" : ""}${ctx.dateLabel}は <strong>${ctx.diagramLabel}</strong> です。</span></p>`;
+    let h = `<p class="ih">${icon("calendar", "xs")}<span>${ctx.isToday ? "今日" : ""}${ctx.dateLabel}は<strong>${ctx.diagramLabel}</strong>です。</span></p>`;
     if (ctx.diagram === "none") h += `<p class="muted">バスは運行しません。</p>`;
     else if (ctx.diagram === "tbd") h += `<p class="muted">運行が未定です。直前に公式カレンダーを確認してください。</p>`;
     else {
@@ -256,7 +256,7 @@
     if (dt && dt.getTime() === today0.getTime()) dt = null;
     raw0 = (q.match(/明後日|あさって|明日|あした|あす|\d{1,2}\s*[\/月]\s*\d{1,2}\s*日?|(来週|次の|今週)?\s*[日月火水木金土]曜/) || [""])[0];
     const ctx = dt ? baseCtx.forDate(dt) : baseCtx;
-    ctxDate = ctx.dateLabel;
+    ctxDate = (ctx.isToday ? "今日" : "") + ctx.dateLabel;
     const dayHead = dt ? `<p class="day-h">${icon("calendar", "xs")}<strong>${ctx.dateLabel}</strong><span class="diagram ${ctx.diagramClass || ""}">${ctx.diagramLabel}</span>${carried ? `<span class="muted">前の質問の日付で回答</span>` : ""}</p>` : "";
     const r = route(q, ctx, mem, !!dt && !carried);
     if (r.dateless) return r; // 運賃・乗り場など日付に関係ない答えには日付を付けない
