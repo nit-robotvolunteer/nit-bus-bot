@@ -267,8 +267,20 @@
       addMsg("bot", r.html, r.chips);
     }, 250);
   }
-  // キーボード表示中は下タブを隠して入力欄を広く
-  $("#q").addEventListener("focus", () => document.body.classList.add("kb-open"));
+  // キーボードが本当に出ている間だけ下タブを隠す。
+  // iPhoneはキーボードを閉じても入力欄のフォーカスが残ることがあるので、
+  // 「フォーカス」ではなく「見えている画面の高さが大きく縮んだか」で判定する。
+  const vv = window.visualViewport;
+  let fullH = vv ? vv.height : innerHeight;
+  function updateKb() {
+    const h = vv ? vv.height : innerHeight;
+    if (h > fullH) fullH = h;
+    const kb = document.activeElement === $("#q") && h < fullH * 0.78;
+    document.body.classList.toggle("kb-open", kb);
+  }
+  if (vv) vv.addEventListener("resize", updateKb);
+  addEventListener("orientationchange", () => { setTimeout(() => { fullH = vv ? vv.height : innerHeight; updateKb(); }, 400); });
+  $("#q").addEventListener("focus", () => setTimeout(updateKb, 350));
   $("#q").addEventListener("blur", () => document.body.classList.remove("kb-open"));
   $("#form").addEventListener("submit", (e) => { e.preventDefault(); const i = $("#q"); ask(i.value); i.value = ""; });
 
