@@ -7,7 +7,8 @@ compatibility_date = "2026-11-01"
 crons = ["* * * * *"]
 
 [vars]
-# 返事をするチャンネルのID（複数ならカンマ区切り）。
-CHANNEL_IDS = "1576142311237226676"
+# 返事をするチャンネルのID（複数ならカンマ区切り）。Discordで開発者モードをONにしてチャンネルを右クリック→「IDをコピー」
+CHANNEL_IDS = ""
 
+# 秘密情報はここに書かず、Cloudflare ダッシュボードの「変数とシークレット」に登録してください
 # DISCORD_PUBLIC_KEY / DISCORD_APP_ID / DISCORD_TOKEN / REGISTER_KEY

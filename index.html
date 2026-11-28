@@ -3,29 +3,29 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>NITバス案内チャット｜日本工業大学スクールバスの非公式案内サイト</title>
-<meta name="description" content="日本工業大学（NIT）スクールバスの次の便、授業に間に合うバス、終バス、運行日、運賃・定期券、乗り場をチャットで調べられる非公式の案内サイトです。東武動物公園駅・新白岡駅に対応。">
-<link rel="canonical" href="https://nit-bus-bot.pages.dev/">
+<title>NITバス案内｜日本工業大学スクールバスの非公式案内サイト</title>
+<meta name="description" content="日本工業大学（NIT）スクールバスの次の便、時刻表、運行カレンダー、終バス、運賃・定期券、乗り場をすぐ確認できる非公式の案内サイト。「2限に間に合う便は？」のようにチャットで質問もできます。東武動物公園駅・新白岡駅に対応。">
+<link rel="canonical" href="https://nit-bus.pages.dev/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="NITバス案内チャット">
-<meta property="og:title" content="NITバス案内チャット｜日本工業大学スクールバスの非公式案内サイト">
-<meta property="og:description" content="次のバス・授業に間に合う便・終バス・運行日・運賃をチャットで。東武動物公園駅／新白岡駅。">
-<meta property="og:url" content="https://nit-bus-bot.pages.dev/">
-<meta property="og:image" content="https://nit-bus-bot.pages.dev/ogp.jpg">
+<meta property="og:site_name" content="NITバス案内">
+<meta property="og:title" content="NITバス案内｜日本工業大学スクールバスの非公式案内サイト">
+<meta property="og:description" content="次のバス・時刻表・運行カレンダーをすぐ確認。チャットで質問も。東武動物公園駅／新白岡駅。">
+<meta property="og:url" content="https://nit-bus.pages.dev/">
+<meta property="og:image" content="https://nit-bus.pages.dev/ogp.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="NITバス案内チャット">
+<meta property="og:image:alt" content="NITバス案内">
 <meta property="og:locale" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="NITバス案内チャット｜日本工業大学スクールバスの非公式案内サイト">
-<meta name="twitter:description" content="次のバス・授業に間に合う便・終バス・運行日・運賃をチャットで。">
-<meta name="twitter:image" content="https://nit-bus-bot.pages.dev/ogp.jpg">
+<meta name="twitter:title" content="NITバス案内｜日本工業大学スクールバスの非公式案内サイト">
+<meta name="twitter:description" content="次のバス・時刻表・運行カレンダーをすぐ確認。チャットで質問も。">
+<meta name="twitter:image" content="https://nit-bus.pages.dev/ogp.jpg">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0074bb" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b2d55" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
-/* NITバス案内チャット — 大学公式サイトの配色・フラットな見た目を参考にしたデザイン */
+/* NITバス案内 — 大学公式サイトの配色・フラットな見た目を参考にしたデザイン */
 :root{
   --brand:#0074bb; --brand-dark:#02428c; --brand-ink:#fff; --brand-soft:#e6f1f9;
   --bg:#f3f5f7; --surface:#fff; --surface2:#f5f7f9; --text:#231815; --muted:#5f5a57; --line:#d9dee3;
@@ -85,9 +85,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .seg button,.seg .date-pick{border:0;background:var(--surface);color:var(--brand);padding:8px 6px;font-size:13px;font-weight:700;min-height:38px;white-space:nowrap}
 .seg>*+*{border-left:1px solid var(--brand)!important}
 .seg [aria-checked="true"],.seg .date-pick.on{background:var(--brand);color:var(--brand-ink)}
-.date-pick{display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer}
-.date-pick input{all:unset;font-size:13px;width:100%;min-width:0;cursor:pointer;color:inherit;text-align:center}
-.date-pick input::-webkit-calendar-picker-indicator{display:none}
+.date-pick{position:relative;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer}
+.date-pick span{white-space:nowrap}
+/* 本物の日付入力は透明にして欄全体に重ねる（押すとOSの日付選択が開く） */
+.date-pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0;font-size:16px}
+.date-pick input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 
 /* 次のバス（駅ごとの色分け） */
 .next-title{margin:14px 0 0;font-size:14px;font-weight:700}
@@ -298,7 +300,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="brand">
     <span class="brand-mark"><svg class="ic"><use href="#i-bus"/></svg></span>
     <div>
-      <h1>NITバス案内チャット</h1>
+      <h1>NITバス案内</h1>
       <p class="sub">日本工業大学スクールバスの非公式案内サイト</p>
     </div>
   </div>

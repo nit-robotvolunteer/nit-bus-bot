@@ -43,26 +43,34 @@
   }
 
   // ---------- 日付切り替え ----------
+  // 3つ目の欄は、実際に日付を選んでいるときだけ日付を出す（それ以外は「日付を選ぶ」）
   function renderSeg() {
     const now = new Date(), tm = new Date(now); tm.setDate(tm.getDate() + 1);
-    const cur = ymd(state.date || now);
+    const cur = state.date || now;
+    const isToday = ymd(cur) === ymd(now), isTm = ymd(cur) === ymd(tm), custom = !isToday && !isTm;
     const last = months.length ? (() => { const [y, m] = months.at(-1).split("-").map(Number); return ymd(new Date(y, m, 0)); })() : "";
     $("#diagramSeg").innerHTML = `
-      <button role="radio" aria-checked="${cur === ymd(now)}" data-d="0">今日</button>
-      <button role="radio" aria-checked="${cur === ymd(tm)}" data-d="1">明日</button>
-      <label class="date-pick ${cur !== ymd(now) && cur !== ymd(tm) ? "on" : ""}">
+      <button role="radio" aria-checked="${isToday}" data-d="0">今日</button>
+      <button role="radio" aria-checked="${isTm}" data-d="1">明日</button>
+      <label class="date-pick ${custom ? "on" : ""}">
         <svg class="ic xs"><use href="#i-calendar"/></svg>
-        <input type="date" id="datePick" class="num" value="${cur}" min="${ymd(now)}" ${last ? `max="${last}"` : ""} aria-label="日付を選ぶ">
+        <span>${custom ? `${cur.getMonth() + 1}/${cur.getDate()}(${WD[cur.getDay()]})` : "日付を選ぶ"}</span>
+        <input type="date" id="datePick" value="${custom ? ymd(cur) : ""}" min="${ymd(now)}" ${last ? `max="${last}"` : ""} aria-label="日付を選ぶ">
       </label>`;
   }
   $("#diagramSeg").addEventListener("click", (e) => {
     const b = e.target.closest("button[data-d]"); if (!b) return;
     const d = new Date(); d.setDate(d.getDate() + +b.dataset.d); setDate(d);
   });
-  $("#diagramSeg").addEventListener("change", (e) => {
+  $("#diagramSeg").addEventListener("change", onPick);
+  $("#diagramSeg").addEventListener("input", onPick);
+  function onPick(e) {
     if (e.target.id !== "datePick" || !e.target.value) return;
-    const [y, m, d] = e.target.value.split("-").map(Number); setDate(new Date(y, m - 1, d));
-  });
+    const [y, m, d] = e.target.value.split("-").map(Number);
+    const pick = new Date(y, m - 1, d);
+    if (state.date && ymd(pick) === ymd(state.date)) return;
+    setDate(pick);
+  }
 
   // ---------- 次のバス（駅ごと） ----------
   // どの状態でも「大きい行＋小さい行」の2段で高さを揃える

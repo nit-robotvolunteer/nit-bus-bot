@@ -43,7 +43,7 @@ function reply(question) {
   buttons.push({ type: 2, style: 5, label: "サイトで見る", url: D.siteUrl || D.sources.schedule });
   return {
     embeds: [{
-      title: question ? `Q. ${question}`.slice(0, 256) : "NITバス案内チャット",
+      title: question ? `Q. ${question}`.slice(0, 256) : "NITバス案内",
       description: htmlToDiscord(r.html),
       color: COLOR,
       footer: { text: `今日 ${c.dateLabel}・${c.diagramLabel}｜非公式案内・最新情報は大学公式サイトで` },
