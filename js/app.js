@@ -260,8 +260,8 @@
     }, 250);
   }
   // キーボード表示中は下タブを隠して入力欄を広く
-  $("#q").addEventListener("focus", () => document.body.classList.add("typing"));
-  $("#q").addEventListener("blur", () => document.body.classList.remove("typing"));
+  $("#q").addEventListener("focus", () => document.body.classList.add("kb-open"));
+  $("#q").addEventListener("blur", () => document.body.classList.remove("kb-open"));
   $("#form").addEventListener("submit", (e) => { e.preventDefault(); const i = $("#q"); ask(i.value); i.value = ""; });
 
   const QUICK = [
