@@ -104,11 +104,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .st-jr .ncard{background:linear-gradient(var(--jr-soft),var(--jr-soft)) top/100% 3px no-repeat,var(--surface)}
 .ncard-h{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);font-weight:700;white-space:nowrap}
 .ncard-h .ic{width:14px;height:14px}
-.ncard-time{display:block;font-size:28px;font-weight:700;line-height:1.25;margin-top:2px}
-.ncard-in{font-size:13px;font-weight:700;color:var(--ok);white-space:nowrap}
-.ncard-in.soon{color:var(--warn)}
-.ncard-after{font-size:12px;color:var(--muted);white-space:nowrap}
-.ncard-none{font-size:15px;color:var(--muted);padding:8px 0;white-space:nowrap}
+.ncard-main{display:flex;align-items:center;height:36px;margin-top:2px;font-size:28px;font-weight:700;line-height:1;white-space:nowrap}
+.ncard-main.is-text{font-size:16px;font-weight:700;color:var(--muted)}
+.ncard-sub{height:20px;line-height:20px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ncard-sub b{color:var(--ok)} .ncard-sub b.soon{color:var(--warn)}
 
 /* 運行カレンダー */
 .cal-nav{display:flex;align-items:center;gap:4px}
@@ -145,16 +144,21 @@ button{font:inherit;color:inherit;cursor:pointer}
 .msg.me{align-self:flex-end;flex-direction:row-reverse}
 .avatar{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:2px;background:var(--brand);color:#fff}
 .avatar .ic{width:19px;height:19px}
-.bubble{padding:12px 16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);min-width:0}
+.bubble{padding:12px 16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);min-width:0;max-width:100%;overflow-wrap:anywhere}
+.msg.bot{max-width:min(90%,640px)}
 .msg.me .bubble{background:var(--brand);color:#fff;border-color:var(--brand)}
 .bubble p{margin:0 0 6px;word-break:keep-all;overflow-wrap:anywhere}.bubble p:last-child{margin:0}
 .bubble .big{font-size:24px;font-weight:700;color:var(--brand)}
 .bubble .muted{color:var(--muted);font-size:13px}
 .bubble .day-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 .bubble table{border-collapse:collapse;width:100%;margin:6px 0;font-size:14px}
-.bubble td,.bubble th{border:1px solid var(--line);padding:6px 10px;text-align:left;word-break:keep-all;overflow-wrap:anywhere}
+.bubble p.ih{display:flex;align-items:flex-start;gap:6px}
+.bubble p.ih .ic{margin-top:4px;flex:none}
+.bubble td,.bubble th{border:1px solid var(--line);padding:6px 10px;text-align:left;word-break:normal;overflow-wrap:anywhere}
+.bubble table.kv td:last-child,.bubble table:not(.kv):not(.kv2):not(.tt) td:first-child{white-space:nowrap}
+.bubble table.kv td:first-child{width:100%}
 .bubble th{background:var(--surface2);font-weight:700;font-size:13px;white-space:nowrap}
-.bubble td:first-child{white-space:nowrap}
+.bubble .day-h .muted{font-size:12px}
 .sec{display:flex;align-items:center;gap:6px;margin:12px 0 6px!important;padding:4px 10px;color:#fff;font-weight:700;font-size:14px;white-space:nowrap;border-radius:2px;width:fit-content}
 .sec:first-child{margin-top:0!important}
 .sec.tobu{background:var(--tobu)} .sec.jr{background:var(--jr)}
@@ -210,9 +214,9 @@ button{font:inherit;color:inherit;cursor:pointer}
   .brand h1{font-size:16px}
   .sub{display:none}
   .now{font-size:16px}
-  .layout{grid-template-columns:1fr;grid-template-rows:auto minmax(300px,1fr);height:calc(100dvh - 52px);overflow-y:auto;padding:10px;gap:10px;scrollbar-width:none}
-  .layout::-webkit-scrollbar{display:none}
-  .panel{overflow:visible;gap:0;padding:0;min-height:auto}
+  .layout{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);height:calc(100dvh - 52px);overflow:hidden;padding:10px;gap:10px}
+  .panel{gap:0;padding:0;min-height:auto;max-height:max(150px,calc(100dvh - 52px - 30px - 330px));overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}
+  .panel::-webkit-scrollbar{display:none}
   .panel>.box:not(.today-box){display:none}
   .panel>.src{display:none}
   .today-box .box-b{padding:10px 12px}
@@ -220,7 +224,8 @@ button{font:inherit;color:inherit;cursor:pointer}
   .seg{margin-top:8px}
   .next-cards{padding:8px 0 0;gap:8px}
   .ncard{padding:6px 10px}
-  .ncard-time{font-size:22px}
+  .ncard-main{height:30px;font-size:24px}
+  .ncard-main.is-text{font-size:15px}
   .msg{max-width:96%}
   .log{padding:14px 12px}
   .send span{display:none}
