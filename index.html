@@ -5,14 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NITバス案内チャット｜日本工業大学スクールバスの非公式案内サイト</title>
 <meta name="description" content="日本工業大学（NIT）スクールバスの次の便、授業に間に合うバス、終バス、運行日、運賃・定期券、乗り場をチャットで調べられる非公式の案内サイトです。東武動物公園駅・新白岡駅に対応。">
-<!-- ▼ SITE_URL を公開URL（例: https://nit-bus.pages.dev）に置き換えてください -->
-<link rel="canonical" href="https://SITE_URL/">
+<link rel="canonical" href="https://nit-bus-bot.pages.dev/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NITバス案内チャット">
 <meta property="og:title" content="NITバス案内チャット｜日本工業大学スクールバスの非公式案内サイト">
 <meta property="og:description" content="次のバス・授業に間に合う便・終バス・運行日・運賃をチャットで。東武動物公園駅／新白岡駅。">
-<meta property="og:url" content="https://SITE_URL/">
-<meta property="og:image" content="https://SITE_URL/ogp.jpg">
+<meta property="og:url" content="https://nit-bus-bot.pages.dev/">
+<meta property="og:image" content="https://nit-bus-bot.pages.dev/ogp.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="NITバス案内チャット">
@@ -20,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="NITバス案内チャット｜日本工業大学スクールバスの非公式案内サイト">
 <meta name="twitter:description" content="次のバス・授業に間に合う便・終バス・運行日・運賃をチャットで。">
-<meta name="twitter:image" content="https://SITE_URL/ogp.jpg">
+<meta name="twitter:image" content="https://nit-bus-bot.pages.dev/ogp.jpg">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0074bb" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b2d55" media="(prefers-color-scheme: dark)">
@@ -61,7 +60,8 @@ button{font:inherit;color:inherit;cursor:pointer}
   background:var(--brand);color:#fff}
 @media (prefers-color-scheme:dark){.topbar{background:var(--brand-dark)}}
 .brand{display:flex;align-items:center;gap:12px;min-width:0}
-.brand-mark{display:grid;place-items:center;width:36px;height:36px;background:#fff;color:#0074bb;border-radius:2px}
+.brand-mark{display:grid;place-items:center;color:#fff}
+.brand-mark .ic{width:30px;height:30px}
 .brand h1{margin:0;font-size:18px;font-weight:700;letter-spacing:.04em;line-height:1.2}
 .sub{margin:0;font-size:12px;opacity:.85}
 .now{display:flex;align-items:center;gap:6px;font-weight:700;font-size:18px}
