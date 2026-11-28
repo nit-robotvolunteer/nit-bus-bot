@@ -103,6 +103,39 @@
     $("#nextCards").innerHTML = out.join("");
   }
 
+  // ---------- チャット上の1行サマリー（スマホ） ----------
+  function stripVal(c, st, dir) {
+    const dg = D.diagrams[c.diagram];
+    if (c.diagram === "none") return "運休";
+    if (c.diagram === "tbd") return "未定";
+    if (!dg[st]) return "—";
+    const all = dg[st][dir].map(B.toMin);
+    if (!c.isToday) return `<b class="num">${B.fmt(all[0])}</b>始発`;
+    const n = all.find((t) => t >= c.nowMin);
+    if (n == null) return "本日終了";
+    const d = n - c.nowMin;
+    return `<b class="num">${B.fmt(n)}</b><em class="${d <= 5 ? "soon" : ""}">${d ? `${d}分` : "まもなく"}</em>`;
+  }
+  function renderStrip(c) {
+    const row = (st, cls, name) => `<span class="sn ${cls}"><i></i>${name}</span>
+      <span class="sv"><small>大学行</small>${stripVal(c, st, "toCampus")}</span>
+      <span class="sv"><small>駅行</small>${stripVal(c, st, "toStation")}</span>`;
+    $("#strip").innerHTML = row("tobu", "tobu", "東武") + `<span class="go"><svg class="ic"><use href="#i-chevron"/></svg></span>` + row("shinshiraoka", "jr", "新白岡");
+  }
+
+  // ---------- 表示切り替え（スマホ） ----------
+  function setView(v) {
+    document.body.dataset.view = v;
+    document.querySelectorAll(".tabbar button").forEach((b) => {
+      if (b.dataset.view === v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+    });
+    const l = document.getElementById("log");
+    if (v === "chat") requestAnimationFrame(() => (l.scrollTop = l.scrollHeight));
+    else document.querySelector(".panel").scrollTop = 0;
+  }
+  document.querySelector(".tabbar").addEventListener("click", (e) => { const b = e.target.closest("button[data-view]"); if (b) setView(b.dataset.view); });
+  $("#strip").addEventListener("click", () => setView("info"));
+
   // ---------- 運行カレンダー ----------
   function renderCal(c) {
     const now = new Date();
@@ -154,7 +187,7 @@
     badge.textContent = c.diagramLabel; badge.className = `diagram ${c.diagramClass}`;
     $("#nextTitleSp").textContent =
       c.diagram === "none" ? "この日は運休" : c.diagram === "tbd" ? "この日の運行は未定" : c.isToday ? "次のバス" : "この日の始発・最終";
-    renderNext(c); renderCal(c); renderPeriods(c);
+    renderNext(c); renderCal(c); renderPeriods(c); renderStrip(c);
   }
 
   // ---------- チャット ----------
@@ -178,7 +211,7 @@
   function ask(text) {
     text = text.trim(); if (!text) return;
     addMsg("me", text);
-    if (matchMedia("(max-width:860px)").matches) $("#nextWrap").open = false;
+    setView("chat");
     const typing = addMsg("bot", `<span class="typing" aria-label="入力中"><span></span><span></span><span></span></span>`);
     setTimeout(() => {
       typing.remove();
@@ -186,7 +219,9 @@
       addMsg("bot", r.html, r.chips);
     }, 250);
   }
-  $("#q").addEventListener("focus", () => { if (matchMedia("(max-width:860px)").matches) $("#nextWrap").open = false; });
+  // キーボード表示中は下タブを隠して入力欄を広く
+  $("#q").addEventListener("focus", () => document.body.classList.add("typing"));
+  $("#q").addEventListener("blur", () => document.body.classList.remove("typing"));
   $("#form").addEventListener("submit", (e) => { e.preventDefault(); const i = $("#q"); ask(i.value); i.value = ""; });
 
   const QUICK = [
@@ -211,6 +246,7 @@
   }
   $("#clearBtn").addEventListener("click", greet);
 
+  document.body.dataset.view = "chat";
   renderSeg(); tick(); greet();
   setInterval(tick, 15000);
 })();
