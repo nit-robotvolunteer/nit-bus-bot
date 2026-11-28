@@ -260,8 +260,21 @@
     const dayHead = dt ? `<p class="day-h">${icon("calendar", "xs")}<strong>${ctx.dateLabel}</strong><span class="diagram ${ctx.diagramClass || ""}">${ctx.diagramLabel}</span>${carried ? `<span class="muted">前の質問の日付で回答</span>` : ""}</p>` : "";
     const r = route(q, ctx, mem, !!dt && !carried);
     if (r.dateless) return r; // 運賃・乗り場など日付に関係ない答えには日付を付けない
+    // 運休・未定の日は「駅を選ぶ」などの候補は意味がないので、次に運行する日を案内する
+    if (ctx.diagram === "none" || ctx.diagram === "tbd") {
+      const base = dt || today0, nx = new Date(base);
+      let found = null;
+      for (let i = 1; i <= 21 && !found; i++) {
+        nx.setDate(nx.getDate() + 1);
+        const c2 = baseCtx.forDate(new Date(nx));
+        if (c2.diagram !== "none" && c2.diagram !== "tbd") found = c2;
+      }
+      const m = /時刻表|一覧/.test(q) ? "時刻表" : /終バス|最終/.test(q) ? "終バス" : /始発/.test(q) ? "始発" : "時刻表";
+      r.chips = found ? [{ label: `次の運行日 ${found.dateLabel}の${m}`, q: `${found.dateLabel.replace(/（.）/, "")} ${m}` }] : [];
+      r.noCarryChip = true;
+    }
     r.html = (r.noHead ? "" : dayHead) + r.html;
-    if (carried) (r.chips ||= []).push({ label: "今日のダイヤで聞く", q: `今日 ${raw}` });
+    if (carried && !r.noCarryChip) (r.chips ||= []).push({ label: "今日のダイヤで聞く", q: `今日 ${raw}` });
     return r;
   }
 
