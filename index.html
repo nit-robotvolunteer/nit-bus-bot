@@ -35,7 +35,7 @@
   --d-weekday:#ffd966; --d-sat:#ffccff; --d-special:#c9f6f5; --d-tbd:#dadada; --d-none:#ffffff;
   --ok:#1a7f37; --warn:#b54708; --danger:#c0262d;
   --r:4px; --font:"Noto Sans JP","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI",Meiryo,system-ui,sans-serif;
-  --sb:rgba(35,24,21,.25); --sb-h:rgba(35,24,21,.45);
+  --sb:rgba(0,0,0,.22); --sb-h:rgba(0,0,0,.38);
   color-scheme:light dark;
 }
 @media (prefers-color-scheme:dark){:root{
@@ -44,7 +44,7 @@
   --tobu:#5b9be0; --tobu-soft:#15283d; --jr:#7fb35a; --jr-soft:#1a2a14;
   --d-weekday:#6b5a1e; --d-sat:#5e3460; --d-special:#1d4f4e; --d-tbd:#3a3f45; --d-none:#171d24;
   --ok:#4ade80; --warn:#fbbf24; --danger:#f87171;
-  --sb:rgba(232,234,236,.2); --sb-h:rgba(232,234,236,.38);
+  --sb:rgba(255,255,255,.32); --sb-h:rgba(255,255,255,.5);
 }}
 *{box-sizing:border-box}
 html,body{height:100%}
@@ -171,8 +171,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .bubble{padding:12px 16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);min-width:0;max-width:100%;overflow-wrap:anywhere}
 .msg.bot{max-width:min(90%,640px)}
 /* 時刻表を含む答えは幅いっぱいに（中身に合わせて細長くならないように） */
-.msg.bot:has(.tt){width:min(90%,560px)}
-.msg.bot:has(.tt) .bubble{flex:1}
+.msg.bot:has(table){width:min(90%,560px)}
+.msg.bot:has(table) .bubble{flex:1}
 .msg.me .bubble{background:var(--brand);color:#fff;border-color:var(--brand)}
 .bubble p{margin:0 0 6px;word-break:keep-all;overflow-wrap:anywhere}.bubble p:last-child{margin:0}
 .bubble .big{font-size:24px;font-weight:700;color:var(--brand)}
@@ -184,6 +184,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .bubble td,.bubble th{border:1px solid var(--line);padding:6px 10px;text-align:left;word-break:normal;overflow-wrap:anywhere}
 .bubble table.kv td:last-child,.bubble table:not(.kv):not(.kv2):not(.tt) td:first-child{white-space:nowrap}
 .bubble table.kv td:first-child{width:100%}
+.bubble table.kv2 td:first-child{white-space:nowrap;width:1%}
 .bubble th{background:var(--surface2);font-weight:700;font-size:13px;white-space:nowrap}
 .bubble .day-h .muted{font-size:12px}
 .sec{display:flex;align-items:center;gap:6px;margin:12px 0 6px!important;padding:4px 10px;color:#fff;font-weight:700;font-size:14px;white-space:nowrap;border-radius:2px;width:fit-content}
@@ -253,7 +254,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 /* ---------- スマホ：下タブで「チャット」と「時刻・運行」を切り替え ---------- */
 .only-sp{display:none}
-.strip{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:auto 1fr 1fr auto;align-items:center;gap:2px 10px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--surface);font-size:13px}
+.strip{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;align-items:center;gap:2px 8px;padding:8px 10px 8px 12px;border-bottom:1px solid var(--line);background:var(--surface);font-size:13px}
 .strip:active{background:var(--surface2)}
 .strip .sn{display:flex;align-items:center;gap:6px;font-weight:700;white-space:nowrap}
 .strip .sn i{width:4px;height:16px;border-radius:2px}
@@ -290,7 +291,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   .day .diagram{font-size:12px;padding:3px 8px;min-width:0;overflow:hidden;text-overflow:ellipsis}
   .ncard{padding:8px 12px}
   .msg{max-width:96%}
-  .msg.bot:has(.tt){width:100%;max-width:100%}
+  .msg.bot:has(table){width:100%;max-width:100%}
   .msg.bot:has(.tt) .bubble{padding:10px 10px}
   .tt{font-size:14px}
   .tt td,.tt th{padding:4px 6px}
@@ -355,8 +356,8 @@ button{font:inherit;color:inherit;cursor:pointer}
       <h2 class="box-h"><span>時刻表</span><span class="tt-day" id="ttDay"></span></h2>
       <div class="box-b">
         <div class="st-tabs" role="tablist" aria-label="駅を選ぶ" id="ttTabs">
-          <button role="tab" data-st="tobu" class="tobu">東武動物公園</button>
-          <button role="tab" data-st="shinshiraoka" class="jr">新白岡</button>
+          <button role="tab" data-st="tobu" class="tobu">東武動物公園駅</button>
+          <button role="tab" data-st="shinshiraoka" class="jr">新白岡駅</button>
         </div>
         <div class="tt-wrap fsb" id="ttWrap"></div>
       </div>
@@ -399,7 +400,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <div class="composer">
       <div id="chips" class="chips" aria-label="よくある質問"></div>
       <form id="form" class="input-row" autocomplete="off">
-        <input id="q" type="text" enterkeyhint="send" placeholder="例：2限に間に合う東武動物公園発は？" aria-label="質問を入力">
+        <input id="q" type="text" enterkeyhint="send" placeholder="例：2限に間に合う東武動物公園駅発は？" aria-label="質問を入力">
         <button type="submit" class="send" aria-label="送信"><svg class="ic"><use href="#i-send"/></svg><span>送信</span></button>
       </form>
     </div>

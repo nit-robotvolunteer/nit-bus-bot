@@ -44,31 +44,38 @@
 
   // ---------- 日付切り替え ----------
   // 3つ目の欄は、実際に日付を選んでいるときだけ日付を出す（それ以外は「日付を選ぶ」）
+  // 欄そのものは最初に1回だけ作り、あとは中身だけ書き換える（作り直すとiPhoneの日付選択が閉じてしまう）
   function renderSeg() {
+    const seg = $("#diagramSeg");
     const now = new Date(), tm = new Date(now); tm.setDate(tm.getDate() + 1);
     const cur = state.date || now;
     const isToday = ymd(cur) === ymd(now), isTm = ymd(cur) === ymd(tm), custom = !isToday && !isTm;
+    if (!seg.firstElementChild) {
+      seg.innerHTML = `
+        <button role="radio" data-d="0">今日</button>
+        <button role="radio" data-d="1">明日</button>
+        <label class="date-pick"><svg class="ic xs"><use href="#i-calendar"/></svg><span></span>
+          <input type="date" id="datePick" aria-label="日付を選ぶ"></label>`;
+    }
+    const [b0, b1] = seg.querySelectorAll("button");
+    b0.setAttribute("aria-checked", isToday); b1.setAttribute("aria-checked", isTm);
+    const lab = seg.querySelector(".date-pick"), inp = $("#datePick");
+    lab.classList.toggle("on", custom);
+    lab.querySelector("span").textContent = custom ? `${cur.getMonth() + 1}/${cur.getDate()}(${WD[cur.getDay()]})` : "日付を選ぶ";
     const last = months.length ? (() => { const [y, m] = months.at(-1).split("-").map(Number); return ymd(new Date(y, m, 0)); })() : "";
-    $("#diagramSeg").innerHTML = `
-      <button role="radio" aria-checked="${isToday}" data-d="0">今日</button>
-      <button role="radio" aria-checked="${isTm}" data-d="1">明日</button>
-      <label class="date-pick ${custom ? "on" : ""}">
-        <svg class="ic xs"><use href="#i-calendar"/></svg>
-        <span>${custom ? `${cur.getMonth() + 1}/${cur.getDate()}(${WD[cur.getDay()]})` : "日付を選ぶ"}</span>
-        <input type="date" id="datePick" value="${custom ? ymd(cur) : ""}" min="${ymd(now)}" ${last ? `max="${last}"` : ""} aria-label="日付を選ぶ">
-      </label>`;
+    inp.min = ymd(now); if (last) inp.max = last;
+    if (document.activeElement !== inp) inp.value = custom ? ymd(cur) : "";
   }
   $("#diagramSeg").addEventListener("click", (e) => {
     const b = e.target.closest("button[data-d]"); if (!b) return;
     const d = new Date(); d.setDate(d.getDate() + +b.dataset.d); setDate(d);
   });
   $("#diagramSeg").addEventListener("change", onPick);
-  $("#diagramSeg").addEventListener("input", onPick);
   function onPick(e) {
     if (e.target.id !== "datePick" || !e.target.value) return;
     const [y, m, d] = e.target.value.split("-").map(Number);
     const pick = new Date(y, m - 1, d);
-    if (state.date && ymd(pick) === ymd(state.date)) return;
+    if (ymd(pick) === ymd(state.date || new Date())) return; // 今選んでいる日と同じなら何もしない
     setDate(pick);
   }
 
@@ -128,7 +135,7 @@
     const row = (st, cls, name) => `<span class="sn ${cls}"><i></i>${name}</span>
       <span class="sv"><small>大学行</small>${stripVal(c, st, "toCampus")}</span>
       <span class="sv"><small>駅行</small>${stripVal(c, st, "toStation")}</span>`;
-    $("#strip").innerHTML = row("tobu", "tobu", "東武") + `<span class="go"><svg class="ic"><use href="#i-chevron"/></svg></span>` + row("shinshiraoka", "jr", "新白岡");
+    $("#strip").innerHTML = row("tobu", "tobu", "東武動物公園駅") + `<span class="go"><svg class="ic"><use href="#i-chevron"/></svg></span>` + row("shinshiraoka", "jr", "新白岡駅");
   }
 
   // ---------- 表示切り替え（スマホ） ----------
@@ -255,7 +262,8 @@
     const typing = addMsg("bot", `<span class="typing" aria-label="入力中"><span></span><span></span><span></span></span>`);
     setTimeout(() => {
       typing.remove();
-      const r = B.answer(text, ctx(), state.mem);
+      const now = new Date();
+      const r = B.answer(text, ctxFor(now, now), state.mem);
       addMsg("bot", r.html, r.chips);
     }, 250);
   }

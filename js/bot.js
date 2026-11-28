@@ -226,7 +226,7 @@
     else if (ctx.diagram === "tbd") h += `<p class="muted">運行が未定です。直前に公式カレンダーを確認してください。</p>`;
     else {
       const dg = D.diagrams[ctx.diagram];
-      if (dg.tobu) h += `<p class="muted">終バス：大学→東武動物公園 ${pad(dg.tobu.toStation.at(-1))}／大学→新白岡 ${pad(dg.shinshiraoka.toStation.at(-1))}</p>`;
+      if (dg.tobu) h += `<p class="muted">終バス：大学→東武動物公園駅 ${pad(dg.tobu.toStation.at(-1))}／大学→新白岡駅 ${pad(dg.shinshiraoka.toStation.at(-1))}</p>`;
     }
     h += `<p class="muted">2027年3月までの公式運行カレンダーを反映しています（変更の可能性あり）。<a href="${D.sources.schedule}" target="_blank" rel="noopener">公式カレンダー ${icon("external", "xs")}</a></p>`;
     return h;
@@ -235,8 +235,8 @@
   const help = () =>
     `<p>NITスクールバスについて答えます。こんな聞き方ができます。</p>
      <ul style="margin:4px 0;padding-left:1.2em">
-       <li>「次のバスは？」「東武動物公園から大学へ」</li>
-       <li>「1限に間に合うのは？」「新白岡 3限」</li>
+       <li>「次のバスは？」「東武動物公園駅から大学へ」</li>
+       <li>「1限に間に合うのは？」「新白岡駅 3限」</li>
        <li>「4限終わりに帰りたい」「17時以降の帰り」</li>
        <li>「明日は運行してる？」「12/24の終バス」「1/9 1限」</li>
        <li>「終バス」「時刻表」「運賃」「定期」「乗り場」</li>

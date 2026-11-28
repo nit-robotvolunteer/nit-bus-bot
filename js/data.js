@@ -26,14 +26,14 @@ window.NIT_DATA = {
   stations: {
     tobu: {
       name: "東武動物公園駅",
-      short: "東武動物公園",
+      short: "東武動物公園駅",
       exit: "西口",
       minutes: 5,
       lines: "東武スカイツリーライン・日光線／日比谷線・半蔵門線直通",
     },
     shinshiraoka: {
       name: "新白岡駅",
-      short: "新白岡",
+      short: "新白岡駅",
       exit: "東口",
       minutes: 12,
       lines: "JR宇都宮線・湘南新宿ライン",

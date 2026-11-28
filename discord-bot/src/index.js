@@ -75,7 +75,7 @@ const COMMANDS = [
   {
     name: "next", description: "今から乗れる次のバス",
     options: [{ type: 3, name: "駅", description: "駅を選ぶ", required: false,
-      choices: [{ name: "東武動物公園", value: "東武動物公園" }, { name: "新白岡", value: "新白岡" }] }],
+      choices: [{ name: "東武動物公園駅", value: "東武動物公園駅" }, { name: "新白岡駅", value: "新白岡駅" }] }],
   },
 ];
 
