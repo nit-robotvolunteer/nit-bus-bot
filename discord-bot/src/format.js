@@ -10,15 +10,18 @@ export function htmlToDiscord(html) {
       .map((m) => (m[1].includes("hl") ? `**\`${m[2]}\`**` : `\`${m[2]}\``)).join(" ");
     return `${list || "（本日分は終了）"}${past ? `\n-# 出発済み ${past}便は省略` : ""}\n`;
   });
-  // 時×分 の時刻表: 「8時 55 11 …」、出発済みは省略
+  // 時×分 の時刻表: 「`8時` 55 ｜ 45」、出発済みは省略
   s = s.replace(/<table class="tt[^"]*">([\s\S]*?)<\/table>/g, (_, inner) => {
-    let past = 0;
-    const lines = [...inner.matchAll(/<tr><th>(\d+)<\/th><td>([\s\S]*?)<\/td><\/tr>/g)].map((r) => {
-      const mins = [...r[2].matchAll(/<span class="([^"]*)">(\d+)<\/span>/g)].filter((m) => (m[1].includes("past") ? (past++, false) : true))
-        .map((m) => (m[1].includes("hl") ? `**${m[2]}**` : m[2]));
-      return mins.length ? `\`${r[1].padStart(2, " ")}時\` ${mins.join(" ")}` : "";
+    let past = 0, head = "";
+    const lines = [...inner.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)].map((r) => {
+      if (/tt-head|<th><\/th>/.test(r[0])) { head = [...r[1].matchAll(/<th>([^<]+)<\/th>/g)].map((m) => m[1]).join(" ｜ "); return ""; }
+      const h = (r[1].match(/<th>(\d+)<\/th>/) || [])[1];
+      const cols = [...r[1].matchAll(/<td>([\s\S]*?)<\/td>/g)].map((td) =>
+        [...td[1].matchAll(/<span class="([^"]*)">(\d+)<\/span>/g)].filter((m) => (m[1].includes("past") ? (past++, false) : true))
+          .map((m) => (m[1].includes("hl") ? `**${m[2]}**` : m[2])).join(" ") || "-");
+      return cols.every((c) => c === "-") ? "" : `\`${String(h).padStart(2, " ")}時\` ${cols.join(" ｜ ")}`;
     }).filter(Boolean);
-    return `${lines.join("\n") || "（本日分は終了）"}${past ? `\n-# 出発済み ${past}便は省略` : ""}\n`;
+    return `${head ? `-# 時 ｜ ${head}\n` : ""}${lines.join("\n") || "（本日分は終了）"}${past ? `\n-# 出発済み ${past}便は省略` : ""}\n`;
   });
   // 表: 1行ずつ「・A ｜ B」
   s = s.replace(/<table>([\s\S]*?)<\/table>/g, (_, inner) => {
