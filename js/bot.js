@@ -146,7 +146,7 @@
   }
 
   function firstLast(ctx, sts, dirs, last) {
-    let html = `<p>${last ? "終バス" : "始発"}の時刻です（${ctx.diagramLabel}）。</p><table><tr><th>区間</th><th>${last ? "終バス" : "始発"}</th></tr>`;
+    let html = `<p>${last ? "終バス" : "始発"}の時刻です。</p><table><tr><th>区間</th><th>${last ? "終バス" : "始発"}</th></tr>`;
     let miss = null;
     for (const st of sts) for (const dir of dirs) {
       const s = sched(ctx, st, dir);
@@ -175,7 +175,7 @@
 
   function fullTable(ctx, sts, dirs) {
     if (ctx.diagram === "none" || ctx.diagram === "tbd") return unavailable(sched(ctx, sts[0], dirs[0]));
-    let html = `<p>${ctx.diagramLabel}の時刻表です。${ctx.isToday ? "出発済みの便は薄く表示しています。" : ""}</p>`;
+    let html = ctx.isToday ? `<p class="muted">出発済みの便は薄く表示しています。</p>` : "";
     for (const st of sts) {
       if (dirs.length > 1) {
         html += `<p class="sec ${st === "tobu" ? "tobu" : "jr"}">${icon("train", "xs")}${D.stations[st].name}</p>`;
@@ -257,7 +257,7 @@
     raw0 = (q.match(/明後日|あさって|明日|あした|あす|\d{1,2}\s*[\/月]\s*\d{1,2}\s*日?|(来週|次の|今週)?\s*[日月火水木金土]曜/) || [""])[0];
     const ctx = dt ? baseCtx.forDate(dt) : baseCtx;
     ctxDate = (ctx.isToday ? "今日" : "") + ctx.dateLabel;
-    const dayHead = dt ? `<p class="day-h">${icon("calendar", "xs")}<strong>${ctx.dateLabel}</strong><span class="diagram ${ctx.diagramClass || ""}">${ctx.diagramLabel}</span>${carried ? `<span class="muted">前の質問の日付で回答</span>` : ""}</p>` : "";
+    const dayHead = `<p class="day-h">${icon("calendar", "xs")}<strong>${ctx.isToday ? "今日" : ""}${ctx.dateLabel}</strong><span class="diagram ${ctx.diagramClass || ""}">${ctx.diagramLabel}</span>${carried ? `<span class="muted">前の質問の日付で回答</span>` : ""}</p>`;
     const r = route(q, ctx, mem, !!dt && !carried);
     if (r.dateless) return r; // 運賃・乗り場など日付に関係ない答えには日付を付けない
     // 運休・未定の日は「駅を選ぶ」などの候補は意味がないので、次に運行する日を案内する
@@ -273,7 +273,8 @@
       r.chips = found ? [{ label: `次の運行日 ${found.dateLabel}の${m}`, q: `${found.dateLabel.replace(/（.）/, "")} ${m}` }] : [];
       r.noCarryChip = true;
     }
-    r.html = (r.noHead ? "" : dayHead) + r.html;
+    const off = ctx.diagram === "none" || ctx.diagram === "tbd";
+    r.html = (r.noHead || off ? "" : dayHead) + r.html;
     if (carried && !r.noCarryChip) (r.chips ||= []).push({ label: "今日のダイヤで聞く", q: `今日 ${raw}` });
     return r;
   }
