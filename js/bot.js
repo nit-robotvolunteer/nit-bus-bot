@@ -105,7 +105,7 @@
       const up = s.list.filter((t) => t >= from).slice(0, count);
       if (!up.length) { html += `<p class="muted">本日のこの方向のバスは終了しました（終バス ${fmt(s.list.at(-1))}）。</p>`; continue; }
       html += `<div class="times">${up.map((t, i) => `<span class="${i === 0 ? "hl" : ""}">${fmt(t)}</span>`).join("")}</div>`;
-      if (isNow) html += `<p class="muted">あと ${up[0] - from} 分・所要 約${D.stations[st].minutes}分</p>`;
+      if (isNow) html += `<p class="muted">${up[0] - from ? `あと ${up[0] - from} 分` : "すぐ"}・所要 約${D.stations[st].minutes}分</p>`;
     }
     return html;
   }
