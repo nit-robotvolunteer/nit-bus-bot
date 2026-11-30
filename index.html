@@ -1,321 +1,433 @@
-(function () {
-  const D = window.NIT_DATA, B = window.NITBot;
-  const $ = (s) => document.querySelector(s);
-  const WD = ["日", "月", "火", "水", "木", "金", "土"];
-  const state = { date: null, mem: {}, calMonth: null }; // date=null は「今日」
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NITバス案内｜日本工業大学スクールバスの非公式案内サイト</title>
+<meta name="description" content="日本工業大学（NIT）スクールバスの次の便、時刻表、運行カレンダー、終バス、運賃・定期券、乗り場をすぐ確認できる非公式の案内サイト。「2限に間に合う便は？」のようにチャットで質問もできます。東武動物公園駅・新白岡駅に対応。">
+<link rel="canonical" href="https://nit-bus.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NITバス案内">
+<meta property="og:title" content="NITバス案内｜日本工業大学スクールバスの非公式案内サイト">
+<meta property="og:description" content="次のバス・時刻表・運行カレンダーをすぐ確認。チャットで質問も。東武動物公園駅／新白岡駅。">
+<meta property="og:url" content="https://nit-bus.pages.dev/">
+<meta property="og:image" content="https://nit-bus.pages.dev/ogp.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="NITバス案内">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="NITバス案内｜日本工業大学スクールバスの非公式案内サイト">
+<meta name="twitter:description" content="次のバス・時刻表・運行カレンダーをすぐ確認。チャットで質問も。">
+<meta name="twitter:image" content="https://nit-bus.pages.dev/ogp.jpg">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0074bb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b2d55" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="NITバス案内">
+<style>
+/* NITバス案内 — 大学公式サイトの配色・フラットな見た目を参考にしたデザイン */
+:root{
+  --brand:#0074bb; --brand-dark:#02428c; --brand-ink:#fff; --brand-soft:#e6f1f9;
+  --bg:#f3f5f7; --surface:#fff; --surface2:#f5f7f9; --text:#231815; --muted:#5f5a57; --line:#d9dee3;
+  --tobu:#2f75b5; --tobu-soft:#dcebf8; --jr:#548235; --jr-soft:#e3f0d9;
+  --d-weekday:#ffd966; --d-sat:#ffccff; --d-special:#c9f6f5; --d-tbd:#dadada; --d-none:#ffffff; --hl-ink:#fff;
+  --ok:#1a7f37; --warn:#b54708; --danger:#c0262d;
+  --r:4px; --font:"Noto Sans JP","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI",Meiryo,system-ui,sans-serif;
+  --sb:rgba(0,0,0,.22); --sb-h:rgba(0,0,0,.38);
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){:root{
+  --brand:#3d9be0; --brand-dark:#0b2d55; --brand-ink:#06121f; --brand-soft:#11273d;
+  --bg:#0f1419; --surface:#171d24; --surface2:#1e262f; --text:#e8eaec; --muted:#9aa3ad; --line:#2b3540;
+  --tobu:#5b9be0; --tobu-soft:#15283d; --jr:#7fb35a; --jr-soft:#1a2a14;
+  --d-weekday:#6b5a1e; --d-sat:#5e3460; --d-special:#1d4f4e; --d-tbd:#3a3f45; --d-none:#171d24; --hl-ink:#0f1419;
+  --ok:#4ade80; --warn:#fbbf24; --danger:#f87171;
+  --sb:rgba(255,255,255,.32); --sb-h:rgba(255,255,255,.5);
+}}
+*{box-sizing:border-box}
+html,body{height:100%}
+html{touch-action:manipulation}
+button,a,input,label,summary{touch-action:manipulation}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.65;-webkit-text-size-adjust:100%;font-feature-settings:"palt"}
+a{color:var(--brand)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ic.xs{width:15px;height:15px;vertical-align:-2px}
+.num{font-family:var(--font);font-variant-numeric:tabular-nums}
+/* 半角コロンを数字の上下中央に（フォントの既定では下寄り） */
+.colon{display:inline-block;position:relative;top:-.08em;margin:0 .02em}
 
-  const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-  const ym = (d) => ymd(d).slice(0, 7);
-  const months = Object.keys(D.calendar).sort();
+/* ---------- ヘッダー（公式の青帯） ---------- */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:0 max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left));height:60px;
+  background:var(--brand);color:#fff}
+@media (prefers-color-scheme:dark){.topbar{background:var(--brand-dark)}}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-mark{display:grid;place-items:center;color:#fff}
+.brand-mark .ic{width:30px;height:30px}
+.brand h1{margin:0;font-size:18px;font-weight:700;letter-spacing:.04em;line-height:1.2}
+.sub{margin:0;font-size:12px;opacity:.85}
+.now{display:flex;align-items:center;gap:6px;font-weight:700;font-size:18px}
 
-  function diagramFor(d) {
-    const row = D.calendar[ym(d)];
-    if (!row) return "tbd";
-    return D.calendarCodes[row.split(" ")[d.getDate() - 1]] || "tbd";
-  }
-  function labelFor(key) {
-    if (key === "none") return "運休";
-    if (key === "tbd") return "未定";
-    const dg = D.diagrams[key];
-    return dg.note && /終バス|12\//.test(dg.note) ? `${dg.label}（${dg.note}）` : dg.label;
-  }
-  // 公式カレンダーと同じ色分け
-  const dgClass = (key) =>
-    key === "weekday" ? "dg-weekday" : /^sat/.test(key) ? "dg-sat" : key === "none" ? "dg-none" : key === "tbd" ? "dg-tbd" : "dg-special";
+/* ---------- レイアウト ---------- */
+.layout{display:grid;grid-template-columns:360px 1fr;gap:20px;max-width:1200px;margin:0 auto;padding:20px;height:calc(100dvh - 60px)}
+.panel{display:flex;flex-direction:column;gap:16px;overflow:auto;min-height:0;padding-right:2px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+.box-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;padding:10px 14px;font-size:14px;font-weight:700;border-bottom:1px solid var(--line);border-left:4px solid var(--brand)}
+.box-b{padding:14px}
 
-  function ctxFor(day, now) {
-    const isToday = ymd(day) === ymd(now);
-    const diagram = diagramFor(day);
-    return {
-      now, isToday, nowMin: isToday ? now.getHours() * 60 + now.getMinutes() : -1,
-      diagram, diagramLabel: labelFor(diagram), diagramClass: dgClass(diagram),
-      dateLabel: `${day.getMonth() + 1}/${day.getDate()}（${WD[day.getDay()]}）`,
-      forDate: (d) => ctxFor(d, now),
-    };
-  }
-  const ctx = () => { const now = new Date(); return ctxFor(state.date || now, now); };
+/* 日付・ダイヤ */
+.day{display:flex;flex-wrap:nowrap;align-items:center;gap:8px}
+.day .diagram{font-size:12px;padding:3px 8px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.day-date{font-size:18px;font-weight:700;white-space:nowrap;flex:none}
+.diagram{display:inline-block;padding:4px 12px;font-size:13px;font-weight:700;white-space:nowrap;border:1px solid rgba(0,0,0,.08);color:var(--text)}
+.dg-weekday{background:var(--d-weekday)} .dg-sat{background:var(--d-sat)} .dg-special{background:var(--d-special)}
+.dg-tbd{background:var(--d-tbd)} .dg-none{background:var(--d-none);color:var(--danger);border-color:var(--danger)}
+.seg{display:grid;grid-template-columns:1fr 1fr 1.4fr;margin-top:12px;border:1px solid var(--brand);border-radius:var(--r);overflow:hidden}
+.seg button,.seg .date-pick{border:0;background:var(--surface);color:var(--brand);padding:8px 6px;font-size:13px;font-weight:700;min-height:38px;white-space:nowrap}
+.seg>*+*{border-left:1px solid var(--brand)!important}
+.seg [aria-checked="true"],.seg .date-pick.on{background:var(--brand);color:var(--brand-ink)}
+.date-pick{position:relative;display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer}
+.date-pick span{white-space:nowrap}
+/* 本物の日付入力は透明にして欄全体に重ねる（押すとOSの日付選択が開く） */
+.date-pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0;font-size:16px}
+.date-pick input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 
-  function setDate(d) {
-    const now = new Date();
-    state.date = !d || ymd(d) === ymd(now) ? null : d;
-    state.calMonth = ym(state.date || now);
-    renderSeg(); tick();
-  }
+/* 次のバス（駅ごとの色分け） */
+.next-title{margin:14px 0 0;font-size:14px;font-weight:700}
+.next-wrap summary{list-style:none;cursor:pointer}
+.next-wrap summary::-webkit-details-marker{display:none}
+.next-wrap .chev{transition:transform .2s}
+.next-wrap[open] .chev{transform:rotate(180deg)}
+.next-cards{display:grid;gap:10px;padding:8px 0 0}
+.st-group{border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.st-name{display:flex;align-items:center;gap:6px;padding:6px 12px;font-size:13px;font-weight:700;color:#fff;white-space:nowrap}
+.st-tobu .st-name{background:var(--tobu)} .st-jr .st-name{background:var(--jr)}
+.st-name small{font-weight:400;opacity:.9}
+.st-rows{display:grid;grid-template-columns:1fr 1fr}
+.ncard{padding:10px 12px;background:var(--surface)}
+.ncard+.ncard{border-left:1px solid var(--line)}
+.st-tobu .ncard{background:linear-gradient(var(--tobu-soft),var(--tobu-soft)) top/100% 3px no-repeat,var(--surface)}
+.st-jr .ncard{background:linear-gradient(var(--jr-soft),var(--jr-soft)) top/100% 3px no-repeat,var(--surface)}
+.ncard-h{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);font-weight:700;white-space:nowrap}
+.ncard-h .ic{width:14px;height:14px}
+.ncard-main{display:flex;align-items:center;height:36px;margin-top:2px;font-size:28px;font-weight:700;line-height:1;white-space:nowrap}
+.ncard-main.is-text{font-size:16px;font-weight:700;color:var(--muted)}
+.ncard-sub{height:20px;line-height:20px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ncard-sub b{color:var(--ok)} .ncard-sub b.soon{color:var(--warn)}
 
-  // ---------- 日付切り替え ----------
-  // 3つ目の欄は、実際に日付を選んでいるときだけ日付を出す（それ以外は「日付を選ぶ」）
-  // 欄そのものは最初に1回だけ作り、あとは中身だけ書き換える（作り直すとiPhoneの日付選択が閉じてしまう）
-  function renderSeg() {
-    const seg = $("#diagramSeg");
-    const now = new Date(), tm = new Date(now); tm.setDate(tm.getDate() + 1);
-    const cur = state.date || now;
-    const isToday = ymd(cur) === ymd(now), isTm = ymd(cur) === ymd(tm), custom = !isToday && !isTm;
-    if (!seg.firstElementChild) {
-      seg.innerHTML = `
-        <button role="radio" data-d="0">今日</button>
-        <button role="radio" data-d="1">明日</button>
-        <label class="date-pick"><svg class="ic xs"><use href="#i-calendar"/></svg><span></span>
-          <input type="date" id="datePick" aria-label="日付を選ぶ"></label>`;
-    }
-    const [b0, b1] = seg.querySelectorAll("button");
-    b0.setAttribute("aria-checked", isToday); b1.setAttribute("aria-checked", isTm);
-    const lab = seg.querySelector(".date-pick"), inp = $("#datePick");
-    lab.classList.toggle("on", custom);
-    lab.querySelector("span").textContent = custom ? `${cur.getMonth() + 1}/${cur.getDate()}(${WD[cur.getDay()]})` : "日付を選ぶ";
-    const last = months.length ? (() => { const [y, m] = months.at(-1).split("-").map(Number); return ymd(new Date(y, m, 0)); })() : "";
-    inp.min = ymd(now); if (last) inp.max = last;
-    if (document.activeElement !== inp) inp.value = custom ? ymd(cur) : "";
-  }
-  $("#diagramSeg").addEventListener("click", (e) => {
-    const b = e.target.closest("button[data-d]"); if (!b) return;
-    const d = new Date(); d.setDate(d.getDate() + +b.dataset.d); setDate(d);
-  });
-  $("#diagramSeg").addEventListener("change", onPick);
-  function onPick(e) {
-    if (e.target.id !== "datePick" || !e.target.value) return;
-    const [y, m, d] = e.target.value.split("-").map(Number);
-    const pick = new Date(y, m - 1, d);
-    if (ymd(pick) === ymd(state.date || new Date())) return; // 今選んでいる日と同じなら何もしない
-    setDate(pick);
-  }
+/* 時刻表ボックス */
+.tt-day{font-size:12px;font-weight:500;color:var(--muted);white-space:nowrap}
+.st-tabs{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:10px}
+.st-tabs button{border:0;background:var(--surface);padding:8px 4px;font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap;min-height:38px}
+.st-tabs button+button{border-left:1px solid var(--line)}
+.st-tabs button.tobu[aria-selected="true"]{background:var(--tobu);color:#fff}
+.st-tabs button.jr[aria-selected="true"]{background:var(--jr);color:#fff}
+.tt-wrap{max-height:360px;overflow-y:auto;border-radius:var(--r);overscroll-behavior:contain;}
+.tt-wrap table{margin:0}
+.tt-head th{font-size:12px}
+.tt tr:first-child th:first-child,.tt th{width:3.4em}
+.tt-head th:not(:first-child){width:auto}
+/* 見出しの固定はパネルの時刻表だけ（チャット内では固定しない）。背景は不透明にして下の行が透けないように */
+.tt-wrap .tt-head th{position:sticky;top:0;z-index:2;background-clip:padding-box;box-shadow:0 1px 0 var(--line)}
+.tt-msg{margin:0;padding:16px;text-align:center;color:var(--muted);background:var(--surface2);border-radius:var(--r);font-size:14px}
 
-  // ---------- 次のバス（駅ごと） ----------
-  // どの状態でも「大きい行＋小さい行」の2段で高さを揃える
-  const cell = (main, sub = "", mainCls = "", subHtml = false) =>
-    `<div class="ncard-main ${mainCls}">${main}</div><div class="ncard-sub">${sub || "&nbsp;"}</div>`;
+/* 運行カレンダー */
+.cal-nav{display:flex;align-items:center;gap:4px}
+.cal-nav button{display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--line);background:var(--surface);border-radius:var(--r)}
+.cal-nav button:disabled{opacity:.3;cursor:default}
+.cal-nav .ic{width:16px;height:16px}
+.cal{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}
+.cal th{font-weight:700;color:var(--muted);padding:4px 0;font-size:12px}
+.cal th:first-child{color:var(--danger)} .cal th:last-child{color:var(--tobu)}
+.cal td{padding:2px}
+.cal button{width:100%;aspect-ratio:1/1;max-height:40px;border:1px solid transparent;border-radius:2px;font-size:13px;font-weight:500;color:var(--text)}
+.cal button.dg-none{border-color:transparent;color:var(--muted);background:transparent}
+.cal button.today{outline:2px solid var(--brand);outline-offset:-2px;font-weight:700}
+.cal button.sel{outline:3px solid var(--text);outline-offset:-3px;font-weight:700}
+.cal button:disabled{opacity:.35;cursor:default}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin:10px 0 0;padding:0;list-style:none;font-size:12px;color:var(--muted)}
+.legend li{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.legend i{width:14px;height:14px;border:1px solid rgba(0,0,0,.12)}
 
-  function renderNext(c) {
-    const out = [];
-    for (const st of Object.keys(D.stations)) {
-      const S = D.stations[st], rows = [];
-      for (const dir of ["toCampus", "toStation"]) {
-        const head = dir === "toCampus" ? `${B.icon("school")}大学行き` : `${B.icon("train")}駅行き`;
-        const dg = D.diagrams[c.diagram];
-        let body;
-        if (c.diagram === "none") body = cell("運休", "", "is-text");
-        else if (c.diagram === "tbd") body = cell("未定", "公式カレンダーで確認", "is-text");
-        else if (!dg[st]) body = cell("—", "公式サイトで確認", "is-text");
-        else {
-          const all = dg[st][dir].map(B.toMin);
-          if (!c.isToday) {
-            body = cell(tm(all[0]), `最終 <span class="num">${B.fmt(all.at(-1))}</span>・${all.length}便`, "num");
-          } else {
-            const list = all.filter((t) => t >= c.nowMin);
-            if (!list.length) body = cell("本日終了", `最終 <span class="num">${B.fmt(all.at(-1))}</span>`, "is-text");
-            else {
-              const diff = list[0] - c.nowMin;
-              const left = `<b class="${diff <= 5 ? "soon" : ""}">${diff === 0 ? "まもなく" : `あと${diff}分`}</b>`;
-              body = cell(tm(list[0]), `${left}${list[1] != null ? `・次 <span class="num">${B.fmt(list[1])}</span>` : "・最終便"}`, "num");
-            }
-          }
-        }
-        rows.push(`<div class="ncard"><div class="ncard-h">${head}</div>${body}</div>`);
-      }
-      out.push(`<div class="st-group ${st === "tobu" ? "st-tobu" : "st-jr"}">
-        <div class="st-name">${B.icon("train", "xs")}${S.name}<small>${S.exit}・約${S.minutes}分</small></div>
-        <div class="st-rows">${rows.join("")}</div></div>`);
-    }
-    $("#nextCards").innerHTML = out.join("");
-  }
+/* 授業時間 */
+.periods{list-style:none;margin:0;padding:0}
+.periods li{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;font-size:14px;white-space:nowrap}
+.periods li+li{border-top:1px solid var(--line)}
+.periods li.now{background:var(--brand-soft);font-weight:700}
+.periods b{display:inline-block;width:2.6em;color:var(--brand)}
+.periods button{border:1px solid var(--brand);background:none;color:var(--brand);font-size:12px;padding:3px 10px;border-radius:2px;font-weight:700}
+.periods button:hover{background:var(--brand);color:var(--brand-ink)}
+.src{padding:0 2px;margin:0;font-size:12px;color:var(--muted)}
 
-  // ---------- チャット上の1行サマリー（スマホ） ----------
-  // サマリーの1マス：[時刻][あと◯分] を固定幅で並べ、上下の行で位置が揃うようにする
-  const tm = (m) => B.fmt(m).replace(":", '<span class="colon">:</span>');
+/* ---------- チャット ---------- */
+.chat{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.log{flex:1;min-height:0;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:16px;background:var(--surface2)}
+.msg{display:flex;gap:10px;max-width:90%;animation:in .2s ease-out}
+.msg.me{align-self:flex-end;flex-direction:row-reverse}
+.avatar{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:2px;background:var(--brand);color:#fff}
+.avatar .ic{width:19px;height:19px}
+.bubble{padding:12px 16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);min-width:0;max-width:100%;overflow-wrap:anywhere}
+.msg.bot{max-width:min(90%,640px)}
+/* 時刻表を含む答えは幅いっぱいに（中身に合わせて細長くならないように） */
+.msg.bot:has(table){width:min(90%,560px)}
+.msg.bot:has(table) .bubble{flex:1}
+.msg.me .bubble{background:var(--brand);color:#fff;border-color:var(--brand)}
+.bubble p{margin:0 0 6px;word-break:keep-all;overflow-wrap:anywhere}.bubble p:last-child{margin:0}
+.bubble .big{font-size:24px;font-weight:700;color:var(--brand)}
+.bubble .muted{color:var(--muted);font-size:13px}
+.bubble .day-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.bubble table{border-collapse:collapse;width:100%;margin:6px 0;font-size:14px}
+.bubble p.ih{display:flex;align-items:flex-start;gap:6px}
+.bubble p.ih .ic{margin-top:4px;flex:none}
+.bubble td,.bubble th{border:1px solid var(--line);padding:6px 10px;text-align:left;word-break:normal;overflow-wrap:anywhere}
+.bubble table.kv td:last-child,.bubble table:not(.kv):not(.kv2):not(.tt) td:first-child{white-space:nowrap}
+.bubble table.kv td:first-child{width:100%}
+.bubble table.kv2 td:first-child{white-space:nowrap;width:1%}
+.bubble th{background:var(--surface2);font-weight:700;font-size:13px;white-space:nowrap}
+.bubble .day-h .muted{font-size:12px}
+.sec{display:flex;align-items:center;gap:6px;margin:12px 0 6px!important;padding:4px 10px;color:#fff;font-weight:700;font-size:14px;white-space:nowrap;border-radius:2px;width:fit-content}
+.sec:first-child{margin-top:0!important}
+.sec.tobu{background:var(--tobu)} .sec.jr{background:var(--jr)}
+.times{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.times span{font-family:var(--font);font-variant-numeric:tabular-nums;padding:3px 10px;background:var(--surface2);border:1px solid var(--line);border-radius:2px;font-size:15px}
+.times span.past{opacity:.4;text-decoration:line-through}
+.times span.hl{background:var(--brand);border-color:var(--brand);color:var(--brand-ink);font-weight:700}
+/* 公式風 時×分 の時刻表 */
+.tt{width:100%;table-layout:fixed;border-collapse:collapse;font-size:15px;font-family:var(--font);font-variant-numeric:tabular-nums}
+.tt td,.tt th{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+.tt-head th{background:var(--surface)!important;color:var(--muted)!important;border-color:var(--line)!important;text-align:left!important}
+.tt tr.cur th{box-shadow:inset 4px 0 0 var(--warn)}
+.tt th{width:3.2em;text-align:center!important;color:#fff;border-color:transparent!important}
+.tt.tobu th{background:var(--tobu)} .tt.jr th{background:var(--jr)}
+.tt.tobu td{background:var(--tobu-soft)} .tt.jr td{background:var(--jr-soft)}
+.tt td{white-space:normal!important;letter-spacing:.02em}
+.tt td span{display:inline-block;min-width:2.1em;padding:0 2px}
+.tt td span.past{opacity:.35}
+.tt td span.hl{color:var(--hl-ink);font-weight:700;border-radius:2px}
+.tt.tobu td span.hl{background:var(--tobu)}
+.tt.jr td span.hl{background:var(--jr)}
+.note{display:flex;gap:6px;align-items:flex-start;font-size:13px;color:var(--warn);margin-top:6px}
+.note .ic{width:16px;height:16px;margin-top:2px}
+.inline-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.msg .typing>span{display:inline-block;width:6px;height:6px;margin:0 2px;border-radius:50%;background:var(--muted);animation:dot 1s infinite}
+.msg .typing>span:nth-child(2){animation-delay:.15s}.msg .typing>span:nth-child(3){animation-delay:.3s}
 
-  function stripVal(c, st, dir) {
-    const dg = D.diagrams[c.diagram];
-    const txt = (t) => `<span class="st-text">${t}</span>`;
-    if (c.diagram === "none") return txt("運休");
-    if (c.diagram === "tbd") return txt("未定");
-    if (!dg[st]) return txt("—");
-    const all = dg[st][dir].map(B.toMin);
-    if (!c.isToday) return `<b class="num">${tm(all[0])}</b><em class="first">始発</em>`;
-    const n = all.find((t) => t >= c.nowMin);
-    if (n == null) return txt("本日終了");
-    const d = n - c.nowMin;
-    return `<b class="num">${tm(n)}</b><em class="${d <= 5 ? "soon" : ""}">${d ? `${d}分` : "すぐ"}</em>`;
-  }
-  function renderStrip(c) {
-    // 「大学行き／駅行き」は見出し行にまとめ、各行には駅名と時刻だけを並べる（駅名の幅を確保するため）
-    const head = `<span class="sh">駅</span><span class="sh">大学行き</span><span class="sh">駅行き</span>`;
-    const row = (st, cls, name) => `<span class="sn ${cls}"><i></i><span class="sn-t">${name}</span></span>
-      <span class="sv">${stripVal(c, st, "toCampus")}</span>
-      <span class="sv">${stripVal(c, st, "toStation")}</span>`;
-    $("#strip").innerHTML = head + `<span class="go"><svg class="ic"><use href="#i-chevron"/></svg></span>` + row("tobu", "tobu", "東武動物公園駅") + row("shinshiraoka", "jr", "新白岡駅");
-  }
+.composer{flex:none;border-top:1px solid var(--line);padding:12px 14px max(14px,env(safe-area-inset-bottom));background:var(--surface)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--surface);padding:6px 12px;border-radius:2px;font-size:13px;white-space:nowrap;min-height:34px;font-weight:500}
+.chip .ic{width:15px;height:15px;color:var(--brand)}
+.chip:hover{border-color:var(--brand);color:var(--brand)}
+.input-row{display:flex;gap:8px}
+.input-row input{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--text)}
+.input-row input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+.send{display:flex;align-items:center;gap:6px;padding:0 18px;border:0;border-radius:var(--r);background:var(--brand);color:#fff;font-weight:700;white-space:nowrap}
+.send:hover{background:var(--brand-dark)}
+.chat-head{display:flex;justify-content:space-between;align-items:center}
+.text-btn{display:flex;align-items:center;gap:4px;border:0;background:none;color:var(--muted);font-size:12px;padding:2px 4px;font-weight:500;white-space:nowrap}
 
-  // ---------- 表示切り替え（スマホ） ----------
-  function setView(v) {
-    document.body.dataset.view = v;
-    document.querySelectorAll(".tabbar button").forEach((b) => {
-      if (b.dataset.view === v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
-    });
-    const l = document.getElementById("log");
-    if (v === "chat") requestAnimationFrame(() => (l.scrollTop = l.scrollHeight));
-    else { document.querySelector(".panel").scrollTop = 0; requestAnimationFrame(() => scrollTTToNow()); }
-  }
-  document.querySelector(".tabbar").addEventListener("click", (e) => { const b = e.target.closest("button[data-view]"); if (b) setView(b.dataset.view); });
-  $("#strip").addEventListener("click", () => setView("info"));
+@keyframes in{from{opacity:0;transform:translateY(4px)}}
+@keyframes dot{0%,80%,100%{opacity:.3}40%{opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-  // ---------- 時刻表（駅タブ切り替え） ----------
-  const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
-  state.ttStation = store.get("nitbus-tt") === "shinshiraoka" ? "shinshiraoka" : "tobu";
-  let ttKey = "";
-  function renderTT(c, force) {
-    const key = `${c.dateLabel}|${c.diagram}|${state.ttStation}|${c.nowMin}`;
-    if (!force && key === ttKey) return;
-    const firstOfView = !ttKey.startsWith(`${c.dateLabel}|${c.diagram}|${state.ttStation}|`);
-    ttKey = key;
-    document.querySelectorAll("#ttTabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.st === state.ttStation));
-    $("#ttDay").textContent = `${c.isToday ? "今日 " : ""}${c.dateLabel}`;
-    const wrap = $("#ttWrap");
-    let html;
-    if (c.diagram === "none") html = `<p class="tt-msg">この日は運休です</p>`;
-    else if (c.diagram === "tbd") html = `<p class="tt-msg">この日の運行は未定です</p>`;
-    else html = B.ttTable(c, state.ttStation, ["toCampus", "toStation"]) || `<p class="tt-msg">時刻は公式サイトで確認してください</p>`;
-    const keep = wrap.scrollTop;
-    wrap.innerHTML = html;
-    // 今日なら今の時刻の行が見えるように（表の中だけをスクロール）
-    if (firstOfView) scrollTTToNow(c); else wrap.scrollTop = keep;
-  }
-  function scrollTTToNow(c = ctx()) {
-    const wrap = $("#ttWrap");
-    const cur = c.isToday ? [...wrap.querySelectorAll("tr[data-h]")].find((r) => +r.dataset.h >= Math.floor(c.nowMin / 60)) : null;
-    const head = wrap.querySelector(".tt-head");
-    wrap.scrollTop = cur ? cur.offsetTop - (head ? head.offsetHeight : 0) : 0;
-  }
-  $("#ttTabs").addEventListener("click", (e) => {
-    const b = e.target.closest("button[data-st]"); if (!b) return;
-    state.ttStation = b.dataset.st; store.set("nitbus-tt", state.ttStation); renderTT(ctx(), true);
-  });
+/* ---------- スクロールバー ----------
+   矢印なし・角丸・背景なし。普段は見えず、エリアにカーソルが乗る／スクロール中だけフェードイン。
+   幅は常に確保しているので、出たり消えたりしても中身はずれない。 */
+.fsb{scrollbar-gutter:stable}
+/* Chrome・Edge・Safari：つまみは枠線の色を受け継ぐ。枠線の色をアニメーションしてフェードさせる */
+.fsb{border-color:transparent;transition:border-color .35s ease}
+.fsb:hover,.fsb.is-scrolling,.fsb:focus-within{border-color:var(--sb);transition-duration:.15s}
+.fsb::-webkit-scrollbar{width:8px;height:8px;background:transparent}
+.fsb::-webkit-scrollbar-track,.fsb::-webkit-scrollbar-corner{background:transparent}
+.fsb::-webkit-scrollbar-button{display:none;width:0;height:0}
+/* つまみ全体を「親の枠線色」で塗る（＝親の border-color を変えるとフェードする） */
+.fsb::-webkit-scrollbar-thumb{border-right-style:inset;border-right-width:calc(100vw + 100vh);border-color:inherit;border-radius:99px;min-height:40px}
+.fsb::-webkit-scrollbar-thumb:hover{border-color:var(--sb-h)}
+/* Firefox */
+@supports not selector(::-webkit-scrollbar){
+  .fsb{scrollbar-width:thin;scrollbar-color:transparent transparent;transition:scrollbar-color .35s ease}
+  .fsb:hover,.fsb.is-scrolling,.fsb:focus-within{scrollbar-color:var(--sb) transparent}
+}
+/* 横スクロールの候補ボタン列はバー非表示 */
+.chips{scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
 
-  // ---------- 運行カレンダー ----------
-  function renderCal(c) {
-    const now = new Date();
-    if (!state.calMonth) state.calMonth = ym(now);
-    const [y, m] = state.calMonth.split("-").map(Number);
-    $("#calTitle").textContent = `${y}年${m}月`;
-    const i = months.indexOf(state.calMonth);
-    $("#calPrev").disabled = i <= 0 || state.calMonth <= ym(now);
-    $("#calNext").disabled = i < 0 || i >= months.length - 1;
-    const first = new Date(y, m - 1, 1), days = new Date(y, m, 0).getDate();
-    const sel = ymd(state.date || now), today = ymd(now);
-    let h = `<thead><tr>${WD.map((w) => `<th>${w}</th>`).join("")}</tr></thead><tbody><tr>`;
-    for (let k = 0; k < first.getDay(); k++) h += "<td></td>";
-    for (let d = 1; d <= days; d++) {
-      const dt = new Date(y, m - 1, d), key = diagramFor(dt), id = ymd(dt);
-      const cls = [dgClass(key), id === today ? "today" : "", id === sel ? "sel" : ""].join(" ");
-      h += `<td><button class="${cls}" data-date="${id}" ${id < today ? "disabled" : ""} title="${m}/${d} ${labelFor(key)}" aria-label="${m}月${d}日 ${labelFor(key)}">${d}</button></td>`;
-      if (dt.getDay() === 6 && d < days) h += "</tr><tr>";
-    }
-    $("#cal").innerHTML = h + "</tr></tbody>";
-  }
-  $("#cal").addEventListener("click", (e) => {
-    const b = e.target.closest("button[data-date]"); if (!b || b.disabled) return;
-    const [y, m, d] = b.dataset.date.split("-").map(Number); setDate(new Date(y, m - 1, d));
-  });
-  const moveMonth = (n) => {
-    const i = months.indexOf(state.calMonth) + n;
-    if (months[i]) { state.calMonth = months[i]; renderCal(ctx()); }
-  };
-  $("#calPrev").addEventListener("click", () => moveMonth(-1));
-  $("#calNext").addEventListener("click", () => moveMonth(1));
+/* ---------- スマホ：下タブで「チャット」と「時刻・運行」を切り替え ---------- */
+.only-sp{display:none}
+.strip{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) max-content max-content auto;align-items:center;gap:0 14px;padding:6px 10px 8px 12px;border-bottom:1px solid var(--line);background:var(--surface);font-size:13px}
+.strip:active{background:var(--surface2)}
+.strip .sh{font-size:10.5px;color:var(--muted);text-align:left;line-height:1.4;padding-bottom:1px}
+.strip .sh:first-child{padding-left:10px}
+.strip .sn{display:flex;align-items:center;gap:6px;font-weight:700;white-space:nowrap;min-width:0;line-height:1.9}
+.strip .sn i{flex:none;width:4px;height:16px;border-radius:2px}
+.strip .sn-t{overflow:hidden;text-overflow:ellipsis}
+.strip .tobu i{background:var(--tobu)} .strip .jr i{background:var(--jr)}
+/* 時刻は右揃え（「:」が揃う）、残り時間も右揃え（「分」が揃う） */
+.strip .sv{display:flex;align-items:baseline;justify-content:flex-start;white-space:nowrap;color:var(--muted)}
+.strip .sv b{display:inline-block;min-width:2.75em;text-align:left;font-size:15px;color:var(--text)}
+.strip .sv em{display:inline-block;width:2.6em;text-align:right;font-style:normal;font-weight:700;color:var(--ok)}
+.strip .sv em.soon{color:var(--warn)} .strip .sv em.first{color:var(--muted);font-weight:400;font-size:11px}
+.strip .sv .st-text{display:inline-block;text-align:right}
+.strip .go{grid-row:1/4;grid-column:4;color:var(--brand);display:flex}
+.strip .go .ic{transform:rotate(-90deg)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;grid-template-columns:1fr 1fr;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar button{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;padding:8px 0 6px;font-size:11px;font-weight:700;color:var(--muted)}
+.tabbar button[aria-current="page"]{color:var(--brand)}
+.tabbar button[aria-current="page"] .ic{stroke-width:2.4}
+@media (min-width:861px){.strip,.tabbar{display:none!important}}
+@media (max-width:380px){.strip{gap:0 9px;padding-left:10px;font-size:12px}.strip .sv b{font-size:14px}}
+@media (max-width:340px){.strip{gap:0 6px;padding:6px 6px 8px 8px;font-size:11px}.strip .sn{gap:4px}.strip .sv b{font-size:13px}.strip .sv em{width:2.4em}}
+@media (max-width:860px){
+  .only-sp{display:block}
+  .strip.only-sp{display:grid}
+  .tabbar.only-sp{display:grid}
+  body.kb-open .tabbar{display:none}
+  .topbar{height:52px;padding:0 14px}
+  .brand h1{font-size:16px}
+  .sub{display:none}
+  .now{font-size:16px}
+  .layout{display:block;height:calc(100dvh - 52px - 57px - env(safe-area-inset-bottom));padding:10px;overflow:hidden}
+  body.kb-open .layout{height:calc(100dvh - 52px)}
+  .panel,.chat{height:100%}
+  .panel{overflow-y:auto;gap:10px;padding:0;overscroll-behavior:contain}
+  body[data-view="chat"] .panel{display:none}
+  body[data-view="info"] .chat{display:none}
+  .today-box .box-b{padding:12px}
+  .day{flex-wrap:nowrap;gap:8px}
+  .day-date{font-size:17px;flex:none}
+  .day .diagram{font-size:12px;padding:3px 8px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .ncard{padding:8px 12px}
+  .msg{max-width:96%}
+  .msg.bot:has(table){width:100%;max-width:100%}
+  .msg.bot:has(.tt) .bubble{padding:10px 10px}
+  .tt{font-size:14px}
+  .tt td,.tt th{padding:4px 6px}
+  .tt td span{min-width:1.8em}
+  .tt tr:first-child th:first-child,.tt th{width:2.8em}
+  .log{padding:14px 12px}
+  .send span{display:none}
+  .send{padding:0 14px}
+  .chat-head{display:none}
+}
+</style>
+</head>
+<body>
 
-  // ---------- 授業時間 ----------
-  function renderPeriods(c) {
-    const pre = c.isToday ? "" : c.dateLabel.replace(/（.）/, "") + " ";
-    $("#periodList").innerHTML = D.periods.map((p) => {
-      const on = c.isToday && c.nowMin >= B.toMin(p.start) && c.nowMin <= B.toMin(p.end);
-      return `<li class="${on ? "now" : ""}"><span><b>${p.n}限</b>${B.fmt(B.toMin(p.start))}〜${B.fmt(B.toMin(p.end))}</span>
-        <button data-q="${pre}${p.n}限に間に合う">行きの便</button></li>`;
-    }).join("");
-  }
-  $("#periodList").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) ask(b.dataset.q); });
+<!-- アイコン（SVGスプライト） -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="i-bus" viewBox="0 0 24 24"><path d="M8 6v6M16 6v6M2 12h20M7 18h10M18 18h2a1 1 0 0 0 1-1V6a3 3 0 0 0-3-3H6a3 3 0 0 0-3 3v11a1 1 0 0 0 1 1h2"/><circle cx="7" cy="18" r="2" fill="currentColor"/><circle cx="17" cy="18" r="2" fill="currentColor"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-school" viewBox="0 0 24 24"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></symbol>
+  <symbol id="i-train" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="14" rx="3"/><path d="M4 11h16M12 3v8M8 21l2-4M16 21l-2-4"/><circle cx="8.5" cy="14" r=".5"/><circle cx="15.5" cy="14" r=".5"/></symbol>
+  <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2z"/><path d="M13 5v2M13 17v2M13 11v2"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+</svg>
 
-  function tick() {
-    const c = ctx();
-    $("#clock").textContent = `${c.now.getHours()}:${String(c.now.getMinutes()).padStart(2, "0")}`;
-    $("#todayLabel").textContent = (c.isToday ? "今日 " : "") + c.dateLabel;
-    const badge = $("#diagramBadge");
-    badge.textContent = c.diagramLabel; badge.className = `diagram ${c.diagramClass}`;
-    $("#nextTitleSp").textContent =
-      c.diagram === "none" ? "この日は運休" : c.diagram === "tbd" ? "この日の運行は未定" : c.isToday ? "次のバス" : "この日の始発・最終";
-    renderNext(c); renderCal(c); renderPeriods(c); renderStrip(c); renderTT(c);
-  }
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark"><svg class="ic"><use href="#i-bus"/></svg></span>
+    <div>
+      <h1>NITバス案内</h1>
+      <p class="sub">日本工業大学スクールバスの非公式案内サイト</p>
+    </div>
+  </div>
+  <div class="now num" aria-live="off"><svg class="ic"><use href="#i-clock"/></svg><span id="clock">--:--</span></div>
+</header>
 
-  // ---------- チャット ----------
-  const log = $("#log");
-  // 画面の高さが変わっても（次のバスの開閉・アドレスバー）最新のメッセージを見えるままにする
-  let stick = true;
-  log.addEventListener("scroll", () => { stick = log.scrollHeight - log.scrollTop - log.clientHeight < 40; });
-  if (window.ResizeObserver) new ResizeObserver(() => { if (stick) log.scrollTop = log.scrollHeight; }).observe(log);
-  function addMsg(who, html, chips) {
-    const el = document.createElement("div");
-    el.className = `msg ${who}`;
-    el.innerHTML = who === "bot"
-      ? `<span class="avatar">${B.icon("bus")}</span><div class="bubble">${html}${chips && chips.length ? `<div class="inline-chips">${chips.map((c) => `<button class="chip" data-q="${B.esc(c.q)}">${B.icon("arrow")}${B.esc(c.label)}</button>`).join("")}</div>` : ""}</div>`
-      : `<div class="bubble">${B.esc(html)}</div>`;
-    log.appendChild(el);
-    log.scrollTop = log.scrollHeight; stick = true;
-    return el;
-  }
-  log.addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (b) ask(b.dataset.q); });
+<main class="layout">
+  <aside class="panel fsb" aria-label="運行情報">
+    <section class="box today-box">
+      <div class="box-b">
+        <div class="day">
+          <span class="day-date" id="todayLabel">今日</span>
+          <span class="diagram" id="diagramBadge">-</span>
+        </div>
+        <div class="seg" role="radiogroup" aria-label="日付を選ぶ" id="diagramSeg"></div>
+        <h3 class="next-title" id="nextTitleSp">次のバス</h3>
+        <div id="nextCards" class="next-cards"></div>
+      </div>
+    </section>
 
-  function ask(text) {
-    text = text.trim(); if (!text) return;
-    addMsg("me", text);
-    setView("chat");
-    const typing = addMsg("bot", `<span class="typing" aria-label="入力中"><span></span><span></span><span></span></span>`);
-    setTimeout(() => {
-      typing.remove();
-      const now = new Date();
-      const r = B.answer(text, ctxFor(now, now), state.mem);
-      addMsg("bot", r.html, r.chips);
-    }, 250);
-  }
-  // キーボードが本当に出ている間だけ下タブを隠す。
-  // iPhoneはキーボードを閉じても入力欄のフォーカスが残ることがあるので、
-  // 「フォーカス」ではなく「見えている画面の高さが大きく縮んだか」で判定する。
-  const vv = window.visualViewport;
-  let fullH = vv ? vv.height : innerHeight;
-  function updateKb() {
-    const h = vv ? vv.height : innerHeight;
-    if (h > fullH) fullH = h;
-    const kb = document.activeElement === $("#q") && h < fullH * 0.78;
-    document.body.classList.toggle("kb-open", kb);
-  }
-  if (vv) vv.addEventListener("resize", updateKb);
-  addEventListener("orientationchange", () => { setTimeout(() => { fullH = vv ? vv.height : innerHeight; updateKb(); }, 400); });
-  $("#q").addEventListener("focus", () => setTimeout(updateKb, 350));
-  $("#q").addEventListener("blur", () => document.body.classList.remove("kb-open"));
-  $("#form").addEventListener("submit", (e) => { e.preventDefault(); const i = $("#q"); ask(i.value); i.value = ""; });
+    <section class="box tt-box">
+      <h2 class="box-h"><span>時刻表</span><span class="tt-day" id="ttDay"></span></h2>
+      <div class="box-b">
+        <div class="st-tabs" role="tablist" aria-label="駅を選ぶ" id="ttTabs">
+          <button role="tab" data-st="tobu" class="tobu">東武動物公園駅</button>
+          <button role="tab" data-st="shinshiraoka" class="jr">新白岡駅</button>
+        </div>
+        <div class="tt-wrap fsb" id="ttWrap"></div>
+      </div>
+    </section>
 
-  const QUICK = [
-    ["clock", "次のバス", "次のバスは？"],
-    ["school", "1限に間に合う", "1限に間に合うバス"],
-    ["train", "帰りのバス", "大学から駅へ 次のバス"],
-    ["moon", "終バス", "終バスは？"],
-    ["calendar", "明日の運行", "明日は運行してる？"],
-    ["bus", "時刻表", "時刻表"],
-    ["ticket", "運賃・定期", "運賃"],
-    ["pin", "乗り場", "乗り場はどこ？"],
-    ["phone", "問い合わせ", "問い合わせ先"],
-  ];
-  $("#chips").innerHTML = QUICK.map(([ic, l, q]) => `<button class="chip" data-q="${q}">${B.icon(ic)}${l}</button>`).join("");
-  $("#chips").addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (b) ask(b.dataset.q); });
+    <section class="box">
+      <h2 class="box-h"><span>運行カレンダー</span>
+        <span class="cal-nav">
+          <button id="calPrev" aria-label="前の月"><svg class="ic" style="transform:rotate(90deg)"><use href="#i-chevron"/></svg></button>
+          <span id="calTitle" class="num" style="min-width:6.5em;text-align:center">-</span>
+          <button id="calNext" aria-label="次の月"><svg class="ic" style="transform:rotate(-90deg)"><use href="#i-chevron"/></svg></button>
+        </span>
+      </h2>
+      <div class="box-b">
+        <table class="cal num" id="cal"></table>
+        <ul class="legend">
+          <li><i class="dg-weekday"></i>平日</li>
+          <li><i class="dg-sat"></i>土曜</li>
+          <li><i class="dg-special"></i>特別</li>
+          <li><i class="dg-tbd"></i>未定</li>
+          <li><i style="background:transparent"></i>運休</li>
+        </ul>
+      </div>
+    </section>
 
-  function greet() {
-    log.innerHTML = ""; state.mem = {};
-    const c = ctx();
-    addMsg("bot", `<p>日本工業大学スクールバスの時刻・運行日・運賃について答えます。</p>
-      <p class="muted">今日${c.dateLabel}は<strong>${c.diagramLabel}</strong>です。「明日」「12/24」のように日付を入れると、その日のダイヤで答えます。</p>`);
-  }
-  $("#clearBtn").addEventListener("click", greet);
+    <section class="box">
+      <h2 class="box-h">授業時間</h2>
+      <ol id="periodList" class="periods num"></ol>
+    </section>
 
-  document.body.dataset.view = "chat";
-  document.querySelectorAll(".fsb").forEach((el) => {
-    let t; el.addEventListener("scroll", () => { el.classList.add("is-scrolling"); clearTimeout(t); t = setTimeout(() => el.classList.remove("is-scrolling"), 900); }, { passive: true });
-  });
-  renderSeg(); tick(); greet();
-  setInterval(tick, 15000);
-})();
+    <p class="src">時刻・運行日の出典：<a href="https://www.nit.ac.jp/campus/access/bus-schedule" target="_blank" rel="noopener">日本工業大学 スクールバス運行時刻表 <svg class="ic xs"><use href="#i-external"/></svg></a><br>当サイトは大学とは関係のない非公式サイトです。時刻は変更される場合があります。</p>
+  </aside>
+
+  <section class="box chat" aria-label="チャット">
+    <h2 class="box-h chat-head"><span>バスについて質問する</span>
+      <button class="text-btn" id="clearBtn"><svg class="ic xs"><use href="#i-trash"/></svg>会話をリセット</button>
+    </h2>
+    <button class="strip only-sp" id="strip" aria-label="次のバスの詳細を見る"></button>
+    <div id="log" class="log fsb" role="log" aria-live="polite"></div>
+    <div class="composer">
+      <div id="chips" class="chips" aria-label="よくある質問"></div>
+      <form id="form" class="input-row" autocomplete="off">
+        <input id="q" type="text" enterkeyhint="send" placeholder="例：2限に間に合う東武動物公園駅発は？" aria-label="質問を入力">
+        <button type="submit" class="send" aria-label="送信"><svg class="ic"><use href="#i-send"/></svg><span>送信</span></button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<nav class="tabbar only-sp" aria-label="表示の切り替え">
+  <button data-view="chat" aria-current="page"><svg class="ic"><use href="#i-chat"/></svg>チャット</button>
+  <button data-view="info"><svg class="ic"><use href="#i-clock"/></svg>時刻・運行</button>
+</nav>
+
+<script src="js/data.js"></script>
+<script src="js/bot.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
