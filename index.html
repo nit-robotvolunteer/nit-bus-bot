@@ -25,7 +25,7 @@
 <meta name="theme-color" content="#0b2d55" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+2:wght@400;500;700&display=swap">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="NITバス案内">
@@ -37,7 +37,7 @@
   --tobu:#2f75b5; --tobu-soft:#dcebf8; --jr:#548235; --jr-soft:#e3f0d9;
   --d-weekday:#ffd966; --d-sat:#ffccff; --d-special:#c9f6f5; --d-tbd:#dadada; --d-none:#ffffff; --hl-ink:#fff;
   --ok:#1a7f37; --warn:#b54708; --danger:#c0262d;
-  --r:4px; --font:"Noto Sans JP","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI",Meiryo,system-ui,sans-serif;
+  --r:4px; --font:"M PLUS 2","Noto Sans JP","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI",Meiryo,system-ui,sans-serif;
   --sb:rgba(0,0,0,.22); --sb-h:rgba(0,0,0,.38);
   color-scheme:light dark;
 }
@@ -131,11 +131,29 @@ button{font:inherit;color:inherit;cursor:pointer}
 .st-tabs button.jr[aria-selected="true"]{background:var(--jr);color:#fff}
 .tt-wrap{max-height:360px;overflow-y:auto;border-radius:var(--r);overscroll-behavior:contain;}
 .tt-wrap table{margin:0}
-.tt-head th{font-size:12px}
-.tt tr:first-child th:first-child,.tt th{width:3.4em}
-.tt-head th:not(:first-child){width:auto}
+/* ===== 時刻表 =====
+   border-collapse:separate にして、線をセル自身に持たせる（固定見出しの下から中身が透けない・線が途切れない） */
+.tt{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:15px;font-family:var(--font);font-variant-numeric:tabular-nums;border:1px solid var(--line)}
+.tt th,.tt td{border:0;border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+.tt tr:last-child>*{border-bottom:0}
+.tt td{border-left:1px solid var(--line);white-space:normal!important}
+/* 「時」の列：駅の色で塗る。区切り線も同じ位置に引く */
+.tt th{width:3em;text-align:center!important;color:#fff;font-weight:700;vertical-align:top;line-height:1.9em;border-bottom-color:rgba(0,0,0,.22)}
+.tt.tobu th{background:var(--tobu)} .tt.jr th{background:var(--jr)}
+.tt.tobu td{background:var(--tobu-soft)} .tt.jr td{background:var(--jr-soft)}
+/* 今の時間：時のセルを塗りつぶす */
+.tt tr.cur th{background:#f2b705!important;color:#1a1300}
+/* 見出し行（大学行き／駅行き） */
+.tt .tt-head th{width:auto;background:var(--surface)!important;color:var(--muted);font-size:12px;font-weight:700;text-align:left!important;line-height:1.6;border-bottom:1px solid var(--line)}
+.tt .tt-head th:first-child{width:3em}
+.tt .tt-head th+th{border-left:1px solid var(--line)}
+.tt-wrap .tt-head th{position:sticky;top:0;z-index:2;box-shadow:0 1px 0 var(--line)}
+/* 分：正方形のマスに入れる（強調も縦横同じ大きさに） */
+.tt td span{display:inline-flex;align-items:center;justify-content:center;width:1.9em;height:1.9em;margin-right:2px;border-radius:3px;line-height:1}
+.tt td span.past{opacity:.35}
+.tt td span.hl{color:var(--hl-ink);font-weight:700}
+.tt.tobu td span.hl{background:var(--tobu)} .tt.jr td span.hl{background:var(--jr)}
 /* 見出しの固定はパネルの時刻表だけ（チャット内では固定しない）。背景は不透明にして下の行が透けないように */
-.tt-wrap .tt-head th{position:sticky;top:0;z-index:2;background-clip:padding-box;box-shadow:0 1px 0 var(--line)}
 .tt-msg{margin:0;padding:16px;text-align:center;color:var(--muted);background:var(--surface2);border-radius:var(--r);font-size:14px}
 
 /* 運行カレンダー */
@@ -200,19 +218,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .times span.past{opacity:.4;text-decoration:line-through}
 .times span.hl{background:var(--brand);border-color:var(--brand);color:var(--brand-ink);font-weight:700}
 /* 公式風 時×分 の時刻表 */
-.tt{width:100%;table-layout:fixed;border-collapse:collapse;font-size:15px;font-family:var(--font);font-variant-numeric:tabular-nums}
-.tt td,.tt th{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
-.tt-head th{background:var(--surface)!important;color:var(--muted)!important;border-color:var(--line)!important;text-align:left!important}
-.tt tr.cur th{box-shadow:inset 4px 0 0 var(--warn)}
-.tt th{width:3.2em;text-align:center!important;color:#fff;border-color:transparent!important}
-.tt.tobu th{background:var(--tobu)} .tt.jr th{background:var(--jr)}
-.tt.tobu td{background:var(--tobu-soft)} .tt.jr td{background:var(--jr-soft)}
-.tt td{white-space:normal!important;letter-spacing:.02em}
-.tt td span{display:inline-block;min-width:2.1em;padding:0 2px}
-.tt td span.past{opacity:.35}
-.tt td span.hl{color:var(--hl-ink);font-weight:700;border-radius:2px}
-.tt.tobu td span.hl{background:var(--tobu)}
-.tt.jr td span.hl{background:var(--jr)}
 .note{display:flex;gap:6px;align-items:flex-start;font-size:13px;color:var(--warn);margin-top:6px}
 .note .ic{width:16px;height:16px;margin-top:2px}
 .inline-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
@@ -264,9 +269,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .strip{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) max-content max-content auto;align-items:center;gap:0 14px;padding:6px 10px 8px 12px;border-bottom:1px solid var(--line);background:var(--surface);font-size:13px}
 .strip:active{background:var(--surface2)}
 .strip .sh{font-size:10.5px;color:var(--muted);text-align:left;line-height:1.4;padding-bottom:1px}
-.strip .sh:first-child{padding-left:10px}
+
 .strip .sn{display:flex;align-items:center;gap:6px;font-weight:700;white-space:nowrap;min-width:0;line-height:1.9}
-.strip .sn i{flex:none;width:4px;height:16px;border-radius:2px}
+.strip .sn i{display:none}
 .strip .sn-t{overflow:hidden;text-overflow:ellipsis}
 .strip .tobu i{background:var(--tobu)} .strip .jr i{background:var(--jr)}
 /* 時刻は右揃え（「:」が揃う）、残り時間も右揃え（「分」が揃う） */
@@ -308,9 +313,8 @@ button{font:inherit;color:inherit;cursor:pointer}
   .msg.bot:has(table){width:100%;max-width:100%}
   .msg.bot:has(.tt) .bubble{padding:10px 10px}
   .tt{font-size:14px}
-  .tt td,.tt th{padding:4px 6px}
-  .tt td span{min-width:1.8em}
-  .tt tr:first-child th:first-child,.tt th{width:2.8em}
+  .tt th,.tt .tt-head th:first-child{width:2.6em}
+  .tt td{padding:3px 4px}
   .log{padding:14px 12px}
   .send span{display:none}
   .send{padding:0 14px}
