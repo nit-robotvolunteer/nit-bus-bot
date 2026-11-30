@@ -110,17 +110,18 @@ button{font:inherit;color:inherit;cursor:pointer}
 .st-name{display:flex;align-items:center;gap:6px;padding:6px 12px;font-size:13px;font-weight:700;color:#fff;white-space:nowrap}
 .st-tobu .st-name{background:var(--tobu)} .st-jr .st-name{background:var(--jr)}
 .st-name small{font-weight:400;opacity:.9}
-.st-rows{display:grid;grid-template-columns:1fr 1fr}
+.st-rows{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .ncard{padding:10px 12px;background:var(--surface)}
 .ncard+.ncard{border-left:1px solid var(--line)}
 .st-tobu .ncard{background:linear-gradient(var(--tobu-soft),var(--tobu-soft)) top/100% 3px no-repeat,var(--surface)}
 .st-jr .ncard{background:linear-gradient(var(--jr-soft),var(--jr-soft)) top/100% 3px no-repeat,var(--surface)}
 .ncard-h{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);font-weight:700;white-space:nowrap}
 .ncard-h .ic{width:14px;height:14px}
-.ncard-main{display:flex;align-items:center;height:36px;margin-top:2px;font-size:28px;font-weight:700;line-height:1;white-space:nowrap}
+.ncard-main{display:flex;align-items:baseline;height:36px;margin-top:2px;font-size:28px;font-weight:700;line-height:1;white-space:nowrap}
 .ncard-main.is-text{font-size:16px;font-weight:700;color:var(--muted)}
 .ncard-sub{height:20px;line-height:20px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ncard-sub b{color:var(--ok)} .ncard-sub b.soon{color:var(--warn)}
+.ncard-left{margin-left:8px;font-size:14px;font-weight:700;color:var(--ok)} .ncard-left.soon{color:var(--warn)}
+.ncard-main.is-text{align-items:center}
 
 /* 時刻表ボックス */
 .tt-day{font-size:12px;font-weight:500;color:var(--muted);white-space:nowrap}
@@ -287,6 +288,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tabbar button[aria-current="page"]{color:var(--brand)}
 .tabbar button[aria-current="page"] .ic{stroke-width:2.4}
 @media (min-width:861px){.strip,.tabbar{display:none!important}}
+@media (max-width:400px){.ncard-main:not(.is-text){font-size:25px}.ncard-left{margin-left:6px;font-size:13px}}
+@media (max-width:350px){.ncard-main:not(.is-text){font-size:22px}.ncard-left{font-size:12px}}
 @media (max-width:380px){.strip{gap:0 9px;padding-left:10px;font-size:12px}.strip .sv b{font-size:14px}}
 @media (max-width:340px){.strip{gap:0 6px;padding:6px 6px 8px 8px;font-size:11px}.strip .sn{gap:4px}.strip .sv b{font-size:13px}.strip .sv em{width:2.4em}}
 @media (max-width:860px){
