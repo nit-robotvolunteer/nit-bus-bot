@@ -259,6 +259,13 @@
     ctxDate = (ctx.isToday ? "今日" : "") + ctx.dateLabel;
     const dayHead = `<p class="day-h">${icon("calendar", "xs")}<strong>${ctx.isToday ? "今日" : ""}${ctx.dateLabel}</strong><span class="diagram ${ctx.diagramClass || ""}">${ctx.diagramLabel}</span>${carried ? `<span class="muted">前の質問の日付で回答</span>` : ""}</p>`;
     const r = route(q, ctx, mem, !!dt && !carried);
+    // 「25時」「13/45」のようにありえない日時は、黙って無視せずに一言そえる
+    const badTime = (q.match(/(\d{1,2})\s*[:時]\s*(\d{1,2})?/) || []);
+    const badDate = (q.match(/(\d{1,2})\s*[\/月]\s*(\d{1,2})/) || []);
+    let warn = "";
+    if (badDate[0] && (+badDate[1] < 1 || +badDate[1] > 12 || +badDate[2] < 1 || +badDate[2] > 31)) warn = `「${badDate[0]}」は日付として読み取れなかったため、今日で答えています。`;
+    else if (badTime[0] && !/[\/月]/.test(badTime[0]) && (+badTime[1] > 23 || +(badTime[2] || 0) > 59)) warn = `「${badTime[0]}」は時刻として読み取れなかったため、今の時刻で答えています。`;
+    if (warn && !r.dateless) r.html = `<p class="note">${icon("alert")}${warn}</p>` + r.html;
     if (r.dateless) return r; // 運賃・乗り場など日付に関係ない答えには日付を付けない
     // 運休・未定の日は「駅を選ぶ」などの候補は意味がないので、次に運行する日を案内する
     if (ctx.diagram === "none" || ctx.diagram === "tbd") {
@@ -330,6 +337,7 @@
       };
     }
     return {
+      dateless: true, // 答えられなかったときは日付・ダイヤを出さない
       html: `<p>すみません、うまく聞き取れませんでした。「次のバス」「2限に間に合う」「終バス」「運賃」のように聞いてみてください。</p>`,
       chips: [{ label: "使い方", q: "使い方" }],
     };
