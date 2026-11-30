@@ -134,10 +134,12 @@
     return `<b class="num">${B.fmt(n)}</b><em class="${d <= 5 ? "soon" : ""}">${d ? `${d}分` : "すぐ"}</em>`;
   }
   function renderStrip(c) {
+    // 「大学行き／駅行き」は見出し行にまとめ、各行には駅名と時刻だけを並べる（駅名の幅を確保するため）
+    const head = `<span class="sh"></span><span class="sh">大学行き</span><span class="sh">駅行き</span>`;
     const row = (st, cls, name) => `<span class="sn ${cls}"><i></i><span class="sn-t">${name}</span></span>
-      <span class="sv"><small>大学行</small>${stripVal(c, st, "toCampus")}</span>
-      <span class="sv"><small>駅行</small>${stripVal(c, st, "toStation")}</span>`;
-    $("#strip").innerHTML = row("tobu", "tobu", "東武動物公園駅") + `<span class="go"><svg class="ic"><use href="#i-chevron"/></svg></span>` + row("shinshiraoka", "jr", "新白岡駅");
+      <span class="sv">${stripVal(c, st, "toCampus")}</span>
+      <span class="sv">${stripVal(c, st, "toStation")}</span>`;
+    $("#strip").innerHTML = head + `<span class="go"><svg class="ic"><use href="#i-chevron"/></svg></span>` + row("tobu", "tobu", "東武動物公園駅") + row("shinshiraoka", "jr", "新白岡駅");
   }
 
   // ---------- 表示切り替え（スマホ） ----------
