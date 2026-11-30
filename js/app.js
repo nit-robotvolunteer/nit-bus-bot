@@ -98,14 +98,14 @@
         else {
           const all = dg[st][dir].map(B.toMin);
           if (!c.isToday) {
-            body = cell(B.fmt(all[0]), `最終 <span class="num">${B.fmt(all.at(-1))}</span>・${all.length}便`, "num");
+            body = cell(tm(all[0]), `最終 <span class="num">${B.fmt(all.at(-1))}</span>・${all.length}便`, "num");
           } else {
             const list = all.filter((t) => t >= c.nowMin);
             if (!list.length) body = cell("本日終了", `最終 <span class="num">${B.fmt(all.at(-1))}</span>`, "is-text");
             else {
               const diff = list[0] - c.nowMin;
               const left = `<b class="${diff <= 5 ? "soon" : ""}">${diff === 0 ? "まもなく" : `あと${diff}分`}</b>`;
-              body = cell(B.fmt(list[0]), `${left}${list[1] != null ? `・次 <span class="num">${B.fmt(list[1])}</span>` : "・最終便"}`, "num");
+              body = cell(tm(list[0]), `${left}${list[1] != null ? `・次 <span class="num">${B.fmt(list[1])}</span>` : "・最終便"}`, "num");
             }
           }
         }
@@ -120,6 +120,8 @@
 
   // ---------- チャット上の1行サマリー（スマホ） ----------
   // サマリーの1マス：[時刻][あと◯分] を固定幅で並べ、上下の行で位置が揃うようにする
+  const tm = (m) => B.fmt(m).replace(":", '<span class="colon">:</span>');
+
   function stripVal(c, st, dir) {
     const dg = D.diagrams[c.diagram];
     const txt = (t) => `<span class="st-text">${t}</span>`;
@@ -127,15 +129,15 @@
     if (c.diagram === "tbd") return txt("未定");
     if (!dg[st]) return txt("—");
     const all = dg[st][dir].map(B.toMin);
-    if (!c.isToday) return `<b class="num">${B.fmt(all[0])}</b><em class="first">始発</em>`;
+    if (!c.isToday) return `<b class="num">${tm(all[0])}</b><em class="first">始発</em>`;
     const n = all.find((t) => t >= c.nowMin);
     if (n == null) return txt("本日終了");
     const d = n - c.nowMin;
-    return `<b class="num">${B.fmt(n)}</b><em class="${d <= 5 ? "soon" : ""}">${d ? `${d}分` : "すぐ"}</em>`;
+    return `<b class="num">${tm(n)}</b><em class="${d <= 5 ? "soon" : ""}">${d ? `${d}分` : "すぐ"}</em>`;
   }
   function renderStrip(c) {
     // 「大学行き／駅行き」は見出し行にまとめ、各行には駅名と時刻だけを並べる（駅名の幅を確保するため）
-    const head = `<span class="sh"></span><span class="sh">大学行き</span><span class="sh">駅行き</span>`;
+    const head = `<span class="sh">駅</span><span class="sh">大学行き</span><span class="sh">駅行き</span>`;
     const row = (st, cls, name) => `<span class="sn ${cls}"><i></i><span class="sn-t">${name}</span></span>
       <span class="sv">${stripVal(c, st, "toCampus")}</span>
       <span class="sv">${stripVal(c, st, "toStation")}</span>`;
