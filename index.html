@@ -32,7 +32,7 @@
   --brand:#0074bb; --brand-dark:#02428c; --brand-ink:#fff; --brand-soft:#e6f1f9;
   --bg:#f3f5f7; --surface:#fff; --surface2:#f5f7f9; --text:#231815; --muted:#5f5a57; --line:#d9dee3;
   --tobu:#2f75b5; --tobu-soft:#dcebf8; --jr:#548235; --jr-soft:#e3f0d9;
-  --d-weekday:#ffd966; --d-sat:#ffccff; --d-special:#c9f6f5; --d-tbd:#dadada; --d-none:#ffffff;
+  --d-weekday:#ffd966; --d-sat:#ffccff; --d-special:#c9f6f5; --d-tbd:#dadada; --d-none:#ffffff; --hl-ink:#fff;
   --ok:#1a7f37; --warn:#b54708; --danger:#c0262d;
   --r:4px; --font:"Noto Sans JP","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI",Meiryo,system-ui,sans-serif;
   --sb:rgba(0,0,0,.22); --sb-h:rgba(0,0,0,.38);
@@ -42,7 +42,7 @@
   --brand:#3d9be0; --brand-dark:#0b2d55; --brand-ink:#06121f; --brand-soft:#11273d;
   --bg:#0f1419; --surface:#171d24; --surface2:#1e262f; --text:#e8eaec; --muted:#9aa3ad; --line:#2b3540;
   --tobu:#5b9be0; --tobu-soft:#15283d; --jr:#7fb35a; --jr-soft:#1a2a14;
-  --d-weekday:#6b5a1e; --d-sat:#5e3460; --d-special:#1d4f4e; --d-tbd:#3a3f45; --d-none:#171d24;
+  --d-weekday:#6b5a1e; --d-sat:#5e3460; --d-special:#1d4f4e; --d-tbd:#3a3f45; --d-none:#171d24; --hl-ink:#0f1419;
   --ok:#4ade80; --warn:#fbbf24; --danger:#f87171;
   --sb:rgba(255,255,255,.32); --sb-h:rgba(255,255,255,.5);
 }}
@@ -196,7 +196,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .times span.hl{background:var(--brand);border-color:var(--brand);color:var(--brand-ink);font-weight:700}
 /* 公式風 時×分 の時刻表 */
 .tt{width:100%;table-layout:fixed;border-collapse:collapse;font-size:15px;font-family:"Roboto","Segoe UI",var(--font);font-variant-numeric:tabular-nums}
-.tt td,.tt th{border:1px solid var(--line);padding:5px 8px;text-align:left}
+.tt td,.tt th{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
 .tt-head th{background:var(--surface)!important;color:var(--muted)!important;border-color:var(--line)!important;text-align:left!important}
 .tt tr.cur th{box-shadow:inset 4px 0 0 var(--warn)}
 .tt th{width:3.2em;text-align:center!important;color:#fff;border-color:transparent!important}
@@ -205,7 +205,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tt td{white-space:normal!important;letter-spacing:.02em}
 .tt td span{display:inline-block;min-width:2.1em;padding:0 2px}
 .tt td span.past{opacity:.35}
-.tt td span.hl{background:var(--brand);color:var(--brand-ink);font-weight:700;border-radius:2px}
+.tt td span.hl{color:var(--hl-ink);font-weight:700;border-radius:2px}
+.tt.tobu td span.hl{background:var(--tobu)}
+.tt.jr td span.hl{background:var(--jr)}
 .note{display:flex;gap:6px;align-items:flex-start;font-size:13px;color:var(--warn);margin-top:6px}
 .note .ic{width:16px;height:16px;margin-top:2px}
 .inline-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
