@@ -119,20 +119,22 @@
   }
 
   // ---------- チャット上の1行サマリー（スマホ） ----------
+  // サマリーの1マス：[時刻][あと◯分] を固定幅で並べ、上下の行で位置が揃うようにする
   function stripVal(c, st, dir) {
     const dg = D.diagrams[c.diagram];
-    if (c.diagram === "none") return "運休";
-    if (c.diagram === "tbd") return "未定";
-    if (!dg[st]) return "—";
+    const txt = (t) => `<span class="st-text">${t}</span>`;
+    if (c.diagram === "none") return txt("運休");
+    if (c.diagram === "tbd") return txt("未定");
+    if (!dg[st]) return txt("—");
     const all = dg[st][dir].map(B.toMin);
-    if (!c.isToday) return `<b class="num">${B.fmt(all[0])}</b>始発`;
+    if (!c.isToday) return `<b class="num">${B.fmt(all[0])}</b><em class="first">始発</em>`;
     const n = all.find((t) => t >= c.nowMin);
-    if (n == null) return "本日終了";
+    if (n == null) return txt("本日終了");
     const d = n - c.nowMin;
-    return `<b class="num">${B.fmt(n)}</b><em class="${d <= 5 ? "soon" : ""}">${d ? `${d}分` : "まもなく"}</em>`;
+    return `<b class="num">${B.fmt(n)}</b><em class="${d <= 5 ? "soon" : ""}">${d ? `${d}分` : "すぐ"}</em>`;
   }
   function renderStrip(c) {
-    const row = (st, cls, name) => `<span class="sn ${cls}"><i></i>${name}</span>
+    const row = (st, cls, name) => `<span class="sn ${cls}"><i></i><span class="sn-t">${name}</span></span>
       <span class="sv"><small>大学行</small>${stripVal(c, st, "toCampus")}</span>
       <span class="sv"><small>駅行</small>${stripVal(c, st, "toStation")}</span>`;
     $("#strip").innerHTML = row("tobu", "tobu", "東武動物公園駅") + `<span class="go"><svg class="ic"><use href="#i-chevron"/></svg></span>` + row("shinshiraoka", "jr", "新白岡駅");
