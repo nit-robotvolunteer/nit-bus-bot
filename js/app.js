@@ -104,8 +104,9 @@
             if (!list.length) body = cell("本日終了", `最終 <span class="num">${B.fmt(all.at(-1))}</span>`, "is-text");
             else {
               const diff = list[0] - c.nowMin;
-              const left = `<b class="${diff <= 5 ? "soon" : ""}">${diff === 0 ? "まもなく" : `あと${diff}分`}</b>`;
-              body = cell(tm(list[0]), `${left}${list[1] != null ? `・次 <span class="num">${B.fmt(list[1])}</span>` : "・最終便"}`, "num");
+              // 大きい時刻の右に「あと◯分」、下の行は2本目（その次）の便
+              const left = `<span class="ncard-left ${diff <= 5 ? "soon" : ""}">${diff === 0 ? "すぐ" : `あと${diff}分`}</span>`;
+              body = cell(`${tm(list[0])}${left}`, list[1] != null ? `その次 <span class="num">${B.fmt(list[1])}</span>` : "この便が最終", "num");
             }
           }
         }
