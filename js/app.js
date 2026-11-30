@@ -138,7 +138,7 @@
   function renderStrip(c) {
     // 「大学行き／駅行き」は見出し行にまとめ、各行には駅名と時刻だけを並べる（駅名の幅を確保するため）
     const head = `<span class="sh">駅</span><span class="sh">大学行き</span><span class="sh">駅行き</span>`;
-    const row = (st, cls, name) => `<span class="sn ${cls}"><i></i><span class="sn-t">${name}</span></span>
+    const row = (st, cls, name) => `<span class="sn ${cls}"><span class="sn-t">${name}</span></span>
       <span class="sv">${stripVal(c, st, "toCampus")}</span>
       <span class="sv">${stripVal(c, st, "toStation")}</span>`;
     $("#strip").innerHTML = head + `<span class="go"><svg class="ic"><use href="#i-chevron"/></svg></span>` + row("tobu", "tobu", "東武動物公園駅") + row("shinshiraoka", "jr", "新白岡駅");
